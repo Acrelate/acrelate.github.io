@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acrelate 2.0 — Hero Direction Prototype</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Geist";
+      src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 800;
+      font-display: swap;
+    }
+
+    :root {
+      --void: #08090d;
+      --paper: #f1f0ec;
+      --paper-ink: #111218;
+      --paper-muted: #5a5c68;
+      --paper-line: #d6d4cc;
+      --surface: #15161d;
+      --line: #24252f;
+      --muted: #9b9ca6;
+      --violet: #8585ff;
+      --lavender: #b7a2ff;
+      --white: #ffffff;
+      --font-display: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--void); color: var(--white); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4.5vw, 64px);
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    /* ---------------- REAL ACRELATE HEADER ---------------- */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      transition: background-color 260ms ease, border-color 260ms ease;
+      border-bottom: 1px solid transparent;
+    }
+    html[data-scrolled] .site-header {
+      background: rgba(8, 9, 13, 0.82);
+      border-bottom-color: var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .nav-inner {
+      display: flex;
+      height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .brand svg { height: 22px; width: auto; }
+    .brand span {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color 180ms ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: var(--violet);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-lang {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--white);
+      cursor: pointer;
+      padding: 6px 8px;
+      transition: color 180ms ease;
+    }
+    .nav-lang:hover { color: var(--lavender); }
+    .nav-gh {
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      transition: color 180ms ease;
+    }
+    .nav-gh:hover { color: var(--lavender); }
+
+    /* ---------------- HERO SHARED ---------------- */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      background: var(--void);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .hero-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle ambient architectural grain overlay */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(80% 70% at 50% 45%, transparent 55%, rgba(4, 5, 8, 0.55) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+    .hero-content a, .hero-content button { pointer-events: auto; }
+
+    /* Crisp Acrelate v1-consistent buttons (refined) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 220ms ease, color 220ms ease, border-color 220ms ease, transform 220ms var(--ease-expo);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--white); color: var(--void); }
+    .btn-primary:hover { background: var(--lavender); }
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      background: rgba(8, 9, 13, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover { border-color: var(--lavender); color: var(--lavender); }
+
+    /* -------- LAYOUT A: Sculptural Split Editorial (Immersive Garden × Unseen) -------- */
+    .hero[data-variant="a"] .hero-stage-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 0 88px;
+    }
+    .hero[data-variant="a"] .hero-kicker {
+      color: var(--lavender);
+      margin-bottom: 28px;
+    }
+    .hero[data-variant="a"] .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 7.4vw, 6.2rem);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+      max-width: 11ch;
+    }
+    .hero[data-variant="a"] .hero-title span {
+      display: block;
+      color: var(--lavender);
+    }
+    .hero[data-variant="a"] .hero-sub {
+      margin: 28px 0 0;
+      max-width: 28rem;
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .hero[data-variant="a"] .hero-actions {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero[data-variant="a"] .hero-b-only { display: none; }
+
+    /* -------- LAYOUT B: Exhibition Stage (Active Theory × Resn) -------- */
+    .hero[data-variant="b"] .hero-stage-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 110px 0 38px;
+    }
+    .hero[data-variant="b"] .hero-b-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+      gap: 32px;
+      align-items: end;
+      padding-bottom: 24px;
+    }
+    .hero[data-variant="b"] .hero-kicker {
+      color: var(--lavender);
+      margin-bottom: 16px;
+    }
+    .hero[data-variant="b"] .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(3.1rem, 6.4vw, 5.4rem);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+    }
+    .hero[data-variant="b"] .hero-title span { color: var(--lavender); }
+    .hero[data-variant="b"] .hero-sub {
+      margin: 0 0 22px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 34ch;
+    }
+    .hero[data-variant="b"] .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero[data-variant="b"] .hero-a-only { display: none; }
+    .hero-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(183, 162, 255, 0.72);
+      margin-top: 14px;
+      font-size: 11px;
+    }
+
+    .hero-bottom-rule {
+      position: relative;
+      z-index: 3;
+      padding: 16px 0 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .hero-bottom-rule a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+    .hero-bottom-rule a:hover { color: var(--white); }
+
+    /* ---------------- SELECTED WORKS (WARM PAPER #F1F0EC) ---------------- */
+    .works-paper {
+      background: var(--paper);
+      color: var(--paper-ink);
+      padding: clamp(88px, 11vw, 144px) 0;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: clamp(40px, 5vw, 60px);
+    }
+    .section-head h2 {
+      margin: 12px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: -0.048em;
+      line-height: 1.02;
+    }
+    .paper-muted { color: var(--paper-muted); }
+
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(24px, 3vw, 40px);
+      align-items: start;
+    }
+    .card-lead { grid-column: span 12; }
+    .card-feature { grid-column: span 7; }
+    .card-compact-stack {
+      grid-column: span 5;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .work-card { text-decoration: none; color: inherit; display: block; }
+    .work-media {
+      overflow: hidden;
+      border-radius: 14px;
+      background: #14151d;
+    }
+    .card-lead .work-media { aspect-ratio: 21 / 10; }
+    .card-feature .work-media { aspect-ratio: 16 / 11; }
+    .work-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 750ms var(--ease-expo);
+    }
+    .work-card:hover .work-media img { transform: scale(1.04); }
+    .origin-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .origin-tag.original { background: var(--paper-ink); color: var(--paper); }
+    .origin-tag.upstream {
+      border: 1px solid var(--paper-line);
+      color: var(--paper-muted);
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .work-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-top: 18px;
+    }
+    .work-info h3 {
+      margin: 10px 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+    .work-info p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--paper-muted);
+      max-width: 52ch;
+    }
+    .poster-card {
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid var(--paper-line);
+      background: #e9e7e0;
+      transition: transform 350ms var(--ease-expo), border-color 200ms ease, background 200ms ease;
+    }
+    .poster-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--paper-ink);
+      background: #ffffff;
+    }
+    .poster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .poster-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      letter-spacing: -0.04em;
+    }
+    .poster-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--paper-muted);
+    }
+    .poster-meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--paper-line);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--paper-muted);
+    }
+
+    /* ---------------- EXPERIMENTS GALLERY (VOID) ---------------- */
+    .experiments-void {
+      background: var(--void);
+      color: var(--white);
+      padding: clamp(88px, 11vw, 148px) 0;
+    }
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: clamp(20px, 3vw, 36px);
+      align-items: start;
+    }
+    .exp-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .exp-card:nth-child(2) { margin-top: 52px; }
+    .exp-visual {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .exp-visual img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 550ms var(--ease-expo), transform 750ms var(--ease-expo);
+    }
+    .exp-visual img.frame-alt { opacity: 0; }
+    .exp-card:hover .exp-visual img.frame-alt { opacity: 1; transform: scale(1.04); }
+    .exp-card:hover .exp-visual img.frame-base { transform: scale(1.04); }
+    .exp-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(8, 9, 13, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--lavender);
+    }
+    .exp-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .exp-body h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      letter-spacing: -0.03em;
+    }
+    .exp-body p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 40ch;
+    }
+
+    /* ---------------- STATEMENT ---------------- */
+    .statement {
+      background: var(--void);
+      border-top: 1px solid var(--line);
+      padding: clamp(88px, 12vw, 152px) 0 120px;
+    }
+    .statement-quote {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.8vw, 4rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+      max-width: 18ch;
+      margin: 18px 0 0;
+    }
+    .statement-pillars {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 26px;
+    }
+    .statement-pillars div {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    }
+    .statement-pillars span {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--lavender);
+    }
+
+    /* ---------------- MINIMAL FLOATING PROTOTYPE SWITCHER (UI.md) ---------------- */
+    .proto-switcher {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(16, 17, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+    }
+    .proto-arrow {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: var(--white);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+    .proto-arrow:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--lavender);
+    }
+    .proto-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+    .proto-label em {
+      font-style: normal;
+      color: var(--lavender);
+      margin-right: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero[data-variant="b"] .hero-b-split { grid-template-columns: 1fr; }
+      .card-feature, .card-compact-stack { grid-column: span 12; margin-top: 0; }
+      .exp-grid { grid-template-columns: 1fr; }
+      .exp-card:nth-child(2) { margin-top: 0; }
+      .statement-pillars { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Real Acrelate Navigation Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Acrelate">
+        <svg viewBox="0 0 899 670" fill="currentColor" aria-hidden="true">
+          <path d="M461.4 1.35C428.69 7.82 406.98 30.12 406.92 57.3C406.89 72.48 400.42 59.79 484.4 209.3C502.61 241.71 521.8 276.1 532.12 294.8C537.89 305.25 546.77 321.22 551.86 330.3C556.94 339.37 566.18 356.02 572.39 367.3C578.6 378.57 587.62 394.77 592.43 403.3C597.24 411.82 604.9 425.55 609.45 433.8C626.72 465.15 620.96 463.3 700.95 463.3C779.07 463.3 773.54 464.96 762.85 444.65C754.76 429.28 721.17 367.32 714.41 355.3C711.78 350.62 707.71 343.2 705.35 338.8C702.99 334.4 694.9 319.55 687.37 305.8C679.85 292.05 670.36 274.61 666.29 267.04C662.22 259.48 652.89 242.38 645.54 229.04C638.2 215.71 629.15 199.17 625.44 192.3C619.24 180.81 610.39 164.67 587.63 123.3C582.93 114.77 572.27 95.2 563.92 79.8C555.58 64.4 546.35 47.43 543.42 42.08C526.51 11.29 493.63 -5.04 461.4 1.35ZM316.6 91.75C307.74 93.41 297.05 98.38 288.68 104.71C277.23 113.37 276.22 114.85 250.4 160.8C244.21 171.8 236.55 185.3 233.38 190.8C230.2 196.3 221.65 211.37 214.37 224.3C187.84 271.41 173.78 296.31 159.86 320.8C143.32 349.91 126.16 380.38 117.91 395.3C114.71 401.07 106.02 416.6 98.58 429.8C86.74 450.81 76.85 468.46 57.68 502.8C54.92 507.75 47.59 521.02 41.38 532.3C35.18 543.57 25.96 560.22 20.89 569.3C-2.64 611.37 -4.61 621.5 6.63 642.58C18.1 664.11 31.55 669.3 75.9 669.3C127.72 669.3 132.97 666.27 156.63 622.8C160.22 616.2 167.2 603.37 172.15 594.3C182.86 574.64 197.16 548.27 207.93 528.3C212.23 520.32 219.56 506.82 224.22 498.3C247.8 455.12 309.35 340.94 317.36 325.51C323.85 313 327.16 312.37 332.74 322.61C334.6 326.01 340.86 337.8 346.67 348.8C360.83 375.6 366.93 386.94 380.59 411.8C386.94 423.35 398.11 443.82 405.4 457.3C422.93 489.69 430.08 502.83 436.4 514.3C439.28 519.52 445.78 531.45 450.85 540.8C462.96 563.15 472.1 579.87 480.9 595.8C484.85 602.95 492.22 616.29 497.26 625.44C512.31 652.73 521.77 661.68 540.98 666.81C551.38 669.59 837.23 669.04 847.49 666.22C904.6 650.52 918.03 558.03 867.8 526.31C849.38 514.68 858.58 515.41 723.81 514.74C650.6 514.37 605.4 513.77 602.9 513.14C590.76 510.08 585.78 504.22 570.17 474.57C555.96 447.6 537.42 412.78 527.42 394.3C523.7 387.42 518.06 376.85 514.89 370.8C505.64 353.14 487.23 318.88 486.4 317.8C485.98 317.25 482.6 310.95 478.88 303.8C475.15 296.65 467.58 282.47 462.05 272.3C456.51 262.12 450.35 250.65 448.35 246.8C437.83 226.52 397.92 152.09 393.93 145.3C392.15 142.27 388.27 135.07 385.3 129.3C371.19 101.87 343.43 86.7 316.6 91.75ZM311.63 464.33C302.15 469.07 295.29 477.2 286.29 494.32C276.74 512.5 258.45 546.83 234.62 591.3C192.61 669.67 195.32 664.08 197.97 666.72C200.04 668.8 453.13 669.16 455.2 667.1C457.94 664.35 455.1 658.04 431.9 615.3C408.66 572.48 391.13 540.03 384.89 528.3C362.09 485.39 357.81 477.97 352.98 473.06C341.5 461.4 324.64 457.84 311.63 464.33Z"/>
+        </svg>
+        <span>ACRELATE</span>
+      </a>
+      <nav class="nav-links eyebrow">
+        <a class="active" href="#top" data-i18n="navHome">Home</a>
+        <a href="#works" data-i18n="navWork">Work</a>
+        <a href="#experiments" data-i18n="navExp">Experiments</a>
+        <a href="#statement" data-i18n="navAbout">About</a>
+      </nav>
+      <div class="nav-right">
+        <button class="nav-lang eyebrow" id="btnLang" type="button">中文</button>
+        <a class="nav-gh" href="https://github.com/Acrelate" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HERO (VOID #08090D) -->
+  <section class="hero" id="hero" data-variant="a">
+    <div class="hero-canvas-wrap">
+      <canvas id="heroCanvas"></canvas>
+    </div>
+
+    <div class="container hero-content">
+      <!-- Variant A Layout: Sculptural Split Editorial -->
+      <div class="hero-stage-grid hero-a-only">
+        <p class="eyebrow hero-kicker" data-i18n="eyebrow">Independent Creative Technology Studio</p>
+        <h1 class="hero-title">
+          <em style="font-style:normal;" data-i18n="title1">Ideas into</em>
+          <span data-i18n="title2">Experiences.</span>
+        </h1>
+        <p class="hero-sub" data-i18n="sub">We build tools, explore possibilities and create digital experiences.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#works" data-i18n="cta1">Explore Work ↗</a>
+          <a class="btn btn-ghost" href="https://github.com/Acrelate" target="_blank" rel="noopener" data-i18n="ctaGh">Visit GitHub</a>
+        </div>
+      </div>
+
+      <!-- Variant B Layout: Exhibition Stage (unobstructed 70% upper canvas for 12k AL particle field) -->
+      <div class="hero-stage-grid hero-b-only">
+        <div class="hero-b-split">
+          <div>
+            <p class="eyebrow hero-kicker" data-i18n="eyebrow">Independent Creative Technology Studio</p>
+            <h1 class="hero-title">
+              <em style="font-style:normal;" data-i18n="title1">Ideas into</em>
+              <span data-i18n="title2">Experiences.</span>
+            </h1>
+          </div>
+          <div>
+            <p class="hero-sub" data-i18n="sub">We build tools, explore possibilities and create digital experiences.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#works" data-i18n="cta1">Explore Work ↗</a>
+              <a class="btn btn-ghost" href="#experiments" data-i18n="ctaExp">Experiments ↓</a>
+            </div>
+            <p class="eyebrow hero-hint" data-i18n="hintB">MOVE CURSOR TO DISTURB · HOLD CANVAS TO DISPERSE</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom-rule eyebrow">
+        <a href="#works" data-i18n="scrollHint">↓ Selected work</a>
+        <span>ACRELATE / EST. 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SELECTED WORKS (WARM PAPER #F1F0EC) -->
+  <section class="works-paper" id="works">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow paper-muted">01 / SELECTED WORK</span>
+          <h2 data-i18n="worksTitle">Selected work</h2>
+        </div>
+        <span class="eyebrow paper-muted">4 Public Repositories</span>
+      </div>
+
+      <div class="editorial-grid">
+        <a class="work-card card-lead" href="https://acrelate.github.io/ChristmasWonderland/" target="_blank" rel="noopener">
+          <div class="work-media">
+            <img src="/images/covers/christmas-wonderland-960.webp" alt="Christmas Wonderland" />
+          </div>
+          <div class="work-info">
+            <div>
+              <span class="origin-tag original">Acrelate Original · 2026</span>
+              <h3>Christmas Wonderland</h3>
+              <p>An interactive 3D Christmas tree experience, made of light, snow and wonder. Seven layered foliage tiers, aurora garlands and three scene modes.</p>
+            </div>
+            <span class="eyebrow paper-muted">Three.js · WebGL</span>
+          </div>
+        </a>
+
+        <a class="work-card card-feature" href="https://acrelate.github.io/SnowLine/" target="_blank" rel="noopener">
+          <div class="work-media">
+            <img src="/images/covers/snow-line-960.webp" alt="SnowLine / Cold Smoke" />
+          </div>
+          <div class="work-info">
+            <div>
+              <span class="origin-tag upstream">Upstream · Huisky · MIT</span>
+              <h3>SnowLine (Cold Smoke)</h3>
+              <p>An endless, chill downhill ski game in one HTML file. Mirrored by Acrelate with upstream credit to huiskylabs/cold-smoke.</p>
+            </div>
+          </div>
+        </a>
+
+        <div class="card-compact-stack">
+          <div class="poster-card">
+            <div class="poster-top">
+              <span class="origin-tag upstream">Upstream · datascale-ai · Apache-2.0</span>
+              <span class="eyebrow paper-muted">03</span>
+            </div>
+            <h3>OpenTalking</h3>
+            <p>Open-source framework for real-time digital-human conversations: LLM, TTS, WebRTC and pluggable backends.</p>
+            <div class="poster-meta">
+              <span>Python / FastAPI / WebRTC</span>
+              <span>GitHub ↗</span>
+            </div>
+          </div>
+          <div class="poster-card">
+            <div class="poster-top">
+              <span class="origin-tag upstream">Upstream · syrizelink · Apache-2.0</span>
+              <span class="eyebrow paper-muted">04</span>
+            </div>
+            <h3>OpenFic</h3>
+            <p>All-in-one, cross-platform, AI-native writing tool built for fiction authors with local-first RAG workflows.</p>
+            <div class="poster-meta">
+              <span>Python / Agent / RAG</span>
+              <span>GitHub ↗</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. EXPERIMENTS GALLERY (VOID #08090D) -->
+  <section class="experiments-void" id="experiments">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" style="color: var(--lavender);">02 / EXPERIMENTS</span>
+          <h2 data-i18n="expTitle">Experiments</h2>
+        </div>
+        <span class="eyebrow" style="color: var(--muted);">Interactive WebGL &amp; Playgrounds</span>
+      </div>
+
+      <div class="exp-grid">
+        <article class="exp-card">
+          <div class="exp-visual">
+            <span class="exp-badge">3D Worlds · Original</span>
+            <img class="frame-base" src="/images/covers/christmas-wonderland-960.webp" alt="Christmas Wonderland Calm" />
+            <img class="frame-alt" src="/images/covers/christmas-wonderland-magic-960.webp" alt="Christmas Wonderland Magic" />
+          </div>
+          <div class="exp-body">
+            <div>
+              <h3>Christmas Wonderland</h3>
+              <p>Hover previews Magic lighting mode — native Three.js browser winter scene.</p>
+            </div>
+            <span class="eyebrow" style="color: var(--lavender);">Live Demo ↗</span>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div class="exp-visual">
+            <span class="exp-badge">Playgrounds · Upstream MIT</span>
+            <img class="frame-base" src="/images/covers/snow-line-960.webp" alt="SnowLine" />
+            <img class="frame-alt" src="/images/covers/snow-line-ride-960.webp" alt="SnowLine Gameplay" />
+          </div>
+          <div class="exp-body">
+            <div>
+              <h3>SnowLine (Cold Smoke)</h3>
+              <p>Procedural WebGPU / WebGL2 ski slope by Huisky (MIT), mirrored by Acrelate.</p>
+            </div>
+            <span class="eyebrow" style="color: var(--lavender);">Play ↗</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. STUDIO STATEMENT -->
+  <section class="statement" id="statement">
+    <div class="container">
+      <span class="eyebrow" style="color: var(--lavender);">03 / STUDIO STATEMENT</span>
+      <h2 class="statement-quote" data-i18n="statement">We believe the web is a place to create, not just consume.</h2>
+      <div class="statement-pillars">
+        <div><span>01</span>We build.</div>
+        <div><span>02</span>We experiment.</div>
+        <div><span>03</span>We explore.</div>
+        <div><span>04</span>We share.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal bottom-center prototype switcher (per prototype/UI.md) -->
+  <div class="proto-switcher" role="toolbar" aria-label="Prototype Variant Switcher">
+    <button class="proto-arrow" id="prevVar" type="button" aria-label="Previous variant">←</button>
+    <span class="proto-label" id="varLabel"><em>A</em> 流体黑曜石雕塑</span>
+    <button class="proto-arrow" id="nextVar" type="button" aria-label="Next variant">→</button>
+  </div>
+
+  <script type="module">
+    import { createHeroA } from './hero-a.mjs';
+    import { createHeroB } from './hero-b.mjs';
+
+    const VARIANTS = [
+      { id: 'a', code: 'A', name: '液态黑曜石与虹彩玻璃雕塑', factory: createHeroA },
+      { id: 'b', code: 'B', name: 'AL 粒子星尘场域', factory: createHeroB },
+    ];
+
+    const COPY = {
+      en: {
+        navHome: 'Home',
+        navWork: 'Work',
+        navExp: 'Experiments',
+        navAbout: 'About',
+        eyebrow: 'Independent Creative Technology Studio',
+        title1: 'Ideas into',
+        title2: 'Experiences.',
+        sub: 'We build tools, explore possibilities and create digital experiences.',
+        cta1: 'Explore Work ↗',
+        ctaGh: 'Visit GitHub',
+        ctaExp: 'Experiments ↓',
+        hintB: 'MOVE CURSOR TO DISTURB · HOLD CANVAS TO DISPERSE',
+        scrollHint: '↓ Selected work',
+        worksTitle: 'Selected work',
+        expTitle: 'Experiments',
+        statement: 'We believe the web is a place to create, not just consume.',
+        langBtn: '中文',
+      },
+      zh: {
+        navHome: '首页',
+        navWork: '作品',
+        navExp: '实验',
+        navAbout: '关于',
+        eyebrow: '独立创意技术工作室',
+        title1: '让想法',
+        title2: '成为体验。',
+        sub: '我们打造工具、探索可能，并创作数字互动体验。',
+        cta1: '探索作品 ↗',
+        ctaGh: '访问 GitHub',
+        ctaExp: '创意实验 ↓',
+        hintB: '移动鼠标扰动粒子 · 长按画布触发星云扩散',
+        scrollHint: '↓ 精选作品',
+        worksTitle: '精选作品',
+        expTitle: '创意实验',
+        statement: '我们相信网页不仅是消费内容的窗口，更是创造与实验的场所。',
+        langBtn: 'EN',
+      },
+    };
+
+    const heroEl = document.getElementById('hero');
+    const canvasWrap = document.querySelector('.hero-canvas-wrap');
+    const varLabel = document.getElementById('varLabel');
+    const prevVar = document.getElementById('prevVar');
+    const nextVar = document.getElementById('nextVar');
+    const btnLang = document.getElementById('btnLang');
+
+    const params = new URLSearchParams(location.search);
+    let currentIdx = Math.max(0, VARIANTS.findIndex((v) => v.id === (params.get('variant') || 'a')));
+    let lang = 'en';
+    let instance = null;
+    let rafId = 0;
+    let startTime = performance.now();
+    let heroVisible = true;
+
+    function mount(idx, syncUrl = true) {
+      cancelAnimationFrame(rafId);
+      if (instance) {
+        instance.dispose();
+        instance = null;
+      }
+      currentIdx = (idx + VARIANTS.length) % VARIANTS.length;
+      const v = VARIANTS[currentIdx];
+
+      heroEl.dataset.variant = v.id;
+      varLabel.innerHTML = `<em>${v.code}</em> ${v.name}`;
+      if (syncUrl) {
+        const u = new URL(location.href);
+        u.searchParams.set('variant', v.id);
+        history.replaceState(null, '', u.toString());
+      }
+
+      const oldCanvas = document.getElementById('heroCanvas');
+      const fresh = document.createElement('canvas');
+      fresh.id = 'heroCanvas';
+      canvasWrap.replaceChild(fresh, oldCanvas);
+
+      instance = v.factory(fresh);
+      const rect = heroEl.getBoundingClientRect();
+      instance.resize(rect.width, rect.height);
+      syncScroll();
+      startTime = performance.now();
+      const firstInfo = instance.render(0.4);
+      window.__protoInfo = { variant: v.id, firstInfo };
+
+      if (!document.hidden && heroVisible) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function syncScroll() {
+      document.documentElement.toggleAttribute('data-scrolled', window.scrollY > 18);
+      if (!instance) return;
+      const h = heroEl.offsetHeight || window.innerHeight;
+      instance.setScroll(Math.max(0, Math.min(1, window.scrollY / (h * 0.9))));
+    }
+
+    function loop(now) {
+      if (document.hidden || !heroVisible || !instance) return;
+      instance.render((now - startTime) * 0.001 + 0.4);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    new ResizeObserver(() => {
+      if (!instance) return;
+      const r = heroEl.getBoundingClientRect();
+      instance.resize(r.width, r.height);
+    }).observe(heroEl);
+
+    new IntersectionObserver(([entry]) => {
+      heroVisible = Boolean(entry?.isIntersecting);
+      cancelAnimationFrame(rafId);
+      if (heroVisible && !document.hidden) rafId = requestAnimationFrame(loop);
+    }).observe(heroEl);
+
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(rafId);
+      if (!document.hidden && heroVisible) rafId = requestAnimationFrame(loop);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!instance) return;
+      instance.setPointer((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1, true);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      instance?.setPointer(0, 0, false);
+    });
+
+    heroEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a, button')) return;
+      instance?.triggerPulse?.(true);
+    });
+    window.addEventListener('pointerup', () => instance?.triggerPulse?.(false));
+    window.addEventListener('scroll', syncScroll, { passive: true });
+
+    prevVar.addEventListener('click', () => mount(currentIdx - 1));
+    nextVar.addEventListener('click', () => mount(currentIdx + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea, [contenteditable]')) return;
+      if (e.key === 'ArrowLeft') mount(currentIdx - 1);
+      if (e.key === 'ArrowRight') mount(currentIdx + 1);
+    });
+
+    btnLang.addEventListener('click', () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (COPY[lang][k]) el.textContent = COPY[lang][k];
+      });
+      btnLang.textContent = COPY[lang].langBtn;
+    });
+
+    mount(currentIdx, false);
+  </script>
+</body>
+</html>

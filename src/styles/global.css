@@ -42,8 +42,15 @@
     color: var(--color-white);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+    font-kerning: normal;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  :lang(zh) {
+    line-break: strict;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   ::selection {
@@ -814,6 +821,75 @@ html[data-scrolled] .scroll-progress {
   line-height: 1.08;
   letter-spacing: -0.045em;
   max-width: 19ch;
+}
+
+.footer-tagline {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Refined CJK Editorial Typography (:lang(zh)) --------------------------- */
+/* CJK glyphs fill the full em-square with ~1.25x higher visual density than Latin.
+   Negative Latin tracking and tight <1.08 line-heights crush Hanzi; dedicated CJK
+   optical sizing, lighter display weights (460-520), positive tracking and generous
+   leading give Noto Sans SC crisp editorial poise. */
+
+:lang(zh) .eyebrow {
+  letter-spacing: 0.14em;
+}
+
+:lang(zh) .hero-title {
+  font-size: clamp(2.65rem, 6.2vw, 4.75rem);
+  font-weight: 520;
+  letter-spacing: 0.02em;
+  line-height: 1.18;
+}
+
+:lang(zh) .page-heading h1 {
+  font-size: clamp(2.1rem, 4.3vw, 3.45rem);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.28;
+}
+
+:lang(zh) .page-heading h1 + p {
+  max-width: 45rem;
+  line-height: 1.8;
+}
+
+:lang(zh) .section-heading h2,
+:lang(zh) .editorial-title {
+  font-size: clamp(1.7rem, 3.1vw, 2.45rem);
+  font-weight: 500;
+  letter-spacing: 0.012em;
+  line-height: 1.28;
+}
+
+:lang(zh) .statement-quote {
+  font-size: clamp(1.75rem, 3.6vw, 3.05rem);
+  font-weight: 460;
+  letter-spacing: 0.018em;
+  line-height: 1.38;
+  max-width: 24em;
+}
+
+:lang(zh) .footer-tagline {
+  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  font-weight: 480;
+  letter-spacing: 0.02em;
+  line-height: 1.28;
+}
+
+:lang(zh) .card-title {
+  letter-spacing: 0.005em;
+  line-height: 1.28;
+}
+
+:lang(zh) p {
+  line-height: 1.78;
 }
 
 /* ---------- Shared Page Layouts (Work / Experiments / Detail / About) ------------- */

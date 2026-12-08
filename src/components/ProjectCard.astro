@@ -8,37 +8,131 @@ interface Props {
   project: Project;
   lang: Locale;
   section?: 'work' | 'experiments';
+  variant?: 'default' | 'lead' | 'feature' | 'poster';
+  tone?: 'dark' | 'paper';
+  index?: string;
 }
-const { project, lang, section = 'work' } = Astro.props;
+
+const { project, lang, section = 'work', variant = 'default', tone = 'dark', index } = Astro.props;
 const url = hrefFor(lang, `/${section}/${project.slug}/`);
+const paper = tone === 'paper';
+const isOriginal = project.origin === 'original';
+const originLabel = isOriginal
+  ? `${t(lang, 'badge.original')} · ${project.year}`
+  : `${t(lang, 'badge.upstream')} · ${project.upstream?.author ?? project.upstream?.owner ?? ''}${project.upstream?.license ? ` · ${project.upstream.license}` : ''}`;
+const coverSizes = variant === 'lead'
+  ? '(min-width: 1280px) 1192px, 94vw'
+  : variant === 'feature'
+    ? '(min-width: 1280px) 690px, (min-width: 900px) 58vw, 94vw'
+    : '(min-width: 1280px) 660px, (min-width: 768px) 54vw, 94vw';
 ---
-<article class:list={['card min-w-0', project.slug]} data-project data-traits={project.traits.join(' ')}>
-  <a class:list={['project-cover block overflow-hidden rounded-xl border border-line', !project.cover && 'gen-cover']} href={url} aria-label={project.name}>
-    {project.cover ? (
-      <Cover cover={project.cover} {lang} sizes="(min-width: 1280px) 660px, (min-width: 768px) 54vw, 94vw" />
-    ) : (
-      <span class="type-cover" aria-hidden="true">
-        <span>{project.tech.slice(0, 2).join(' / ')}</span>
-        <strong>{project.name}</strong>
+{variant === 'poster' ? (
+  <article class:list={['card poster-card min-w-0', project.slug]} data-project data-traits={project.traits.join(' ')}>
+    <div class="flex items-center justify-between gap-3">
+      <span class:list={['origin-badge', isOriginal ? 'origin-badge--original' : 'origin-badge--upstream']}>
+        {originLabel}
       </span>
-    )}
-  </a>
-  <div class="pt-5">
-    <p class="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span>{project.category[lang]}</span>
-      <span class="text-violet" aria-hidden="true">·</span>
-      <span>{t(lang, `status.${project.status}`)}</span>
-    </p>
-    <h3 class="card-title mt-3 font-display text-2xl font-medium tracking-tight">
-      <a class="inline-flex items-center gap-3 hover:text-violet" href={url}>{project.name}<Icon class="arrow size-4" name="arrow-up-right" /></a>
-    </h3>
-    <p class="mt-2 max-w-prose text-sm leading-relaxed text-muted">{project.tagline[lang]}</p>
-    <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-muted">
-      {project.tech.map((tech) => <li>{tech}</li>)}
-    </ul>
-    <div class="mt-4 flex flex-wrap gap-2">
-      {project.demo && <a class="btn btn-ghost btn-sm" href={project.demo.url} target="_blank" rel="noopener">{t(lang, 'action.demo')} <Icon name="arrow-up-right" /></a>}
-      <a class="btn btn-ghost btn-sm" href={project.repo} target="_blank" rel="noopener">GitHub <Icon name="arrow-up-right" /></a>
+      {index && <span class="eyebrow">{index}</span>}
     </div>
-  </div>
-</article>
+    <h3 class="card-title mt-5 font-display text-2xl font-semibold tracking-tight text-ink">
+      <a class="inline-flex items-center gap-2.5 hover:text-violet" href={url}>
+        {project.name}
+        <Icon class="arrow size-4" name="arrow-up-right" />
+      </a>
+    </h3>
+    <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">{project.tagline[lang]}</p>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-4">
+      <ul class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.72rem] text-ink-muted">
+        {project.tech.slice(0, 3).map((tech) => <li>{tech}</li>)}
+      </ul>
+      <a class="btn btn-paper-ghost btn-sm" href={project.repo} target="_blank" rel="noopener">
+        GitHub <Icon name="arrow-up-right" class="size-3.5" />
+      </a>
+    </div>
+  </article>
+) : (
+  <article
+    class:list={[
+      'card min-w-0',
+      project.slug,
+      variant === 'lead' && 'editorial-lead',
+      variant === 'feature' && 'editorial-feature',
+    ]}
+    data-project
+    data-traits={project.traits.join(' ')}
+  >
+    <a
+      class:list={[
+        'project-cover block overflow-hidden rounded-[14px]',
+        paper ? 'border border-paper-line/80 bg-void' : 'border border-line',
+        !project.cover && 'gen-cover',
+      ]}
+      href={url}
+      aria-label={project.name}
+    >
+      {project.cover ? (
+        <Cover cover={project.cover} {lang} sizes={coverSizes} eager={variant === 'lead'} />
+      ) : (
+        <span class="type-cover" aria-hidden="true">
+          <span>{project.tech.slice(0, 2).join(' / ')}</span>
+          <strong>{project.name}</strong>
+        </span>
+      )}
+    </a>
+    <div class:list={['pt-5', variant === 'lead' && 'md:flex md:items-start md:justify-between md:gap-8']}>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span
+            class:list={[
+              'origin-badge',
+              paper
+                ? (isOriginal ? 'origin-badge--original' : 'origin-badge--upstream')
+                : (isOriginal ? 'origin-badge--dark-original' : 'origin-badge--dark-upstream'),
+            ]}
+          >
+            {originLabel}
+          </span>
+          <span class="eyebrow">{project.category[lang]}</span>
+        </div>
+        <h3
+          class:list={[
+            'card-title mt-3 font-display font-semibold tracking-tight',
+            variant === 'lead' ? 'text-[clamp(1.55rem,2.4vw,2.1rem)]' : 'text-2xl',
+            paper ? 'text-ink' : 'text-white',
+          ]}
+        >
+          <a class="inline-flex items-center gap-3 hover:text-violet" href={url}>
+            {project.name}
+            <Icon class="arrow size-4" name="arrow-up-right" />
+          </a>
+        </h3>
+        <p class:list={['mt-2 max-w-prose text-sm leading-relaxed', paper ? 'text-ink-muted' : 'text-muted']}>
+          {project.tagline[lang]}
+        </p>
+        <ul class:list={['mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs', paper ? 'text-ink-muted' : 'text-muted']}>
+          {project.tech.map((tech) => <li>{tech}</li>)}
+        </ul>
+      </div>
+      <div class:list={['mt-5 flex shrink-0 flex-wrap gap-2', variant === 'lead' && 'md:mt-1']}>
+        {project.demo && (
+          <a
+            class:list={['btn btn-sm', paper ? 'btn-paper-primary' : 'btn-ghost']}
+            href={project.demo.url}
+            target="_blank"
+            rel="noopener"
+          >
+            {t(lang, 'action.demo')} <Icon name="arrow-up-right" class="size-3.5" />
+          </a>
+        )}
+        <a
+          class:list={['btn btn-sm', paper ? 'btn-paper-ghost' : 'btn-ghost']}
+          href={project.repo}
+          target="_blank"
+          rel="noopener"
+        >
+          {project.upstream ? t(lang, 'label.upstream') : 'GitHub'} <Icon name="arrow-up-right" class="size-3.5" />
+        </a>
+      </div>
+    </div>
+  </article>
+)}

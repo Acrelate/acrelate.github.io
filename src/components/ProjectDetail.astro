@@ -30,8 +30,17 @@ const list = hrefFor(lang, `/${section}/`);
       <dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.status')}</dt><dd class="my-3">{t(lang, `status.${project.status}`)}</dd>
       <dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.stack')}</dt><dd class="my-3">{project.tech.join(' · ')}</dd>
       <dt class="eyebrow border-t border-line pt-4">{t(lang, project.origin === 'original' ? 'label.origin.original' : 'label.origin.upstream')}</dt>
-      <dd class="my-3">{project.upstream ? project.upstream.owner : 'Acrelate'}</dd>
-      {project.upstream && <Fragment><dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.license')}</dt><dd class="my-3">{project.upstream.license}</dd></Fragment>}
+      <dd class="my-3">{project.upstream ? (project.upstream.author ?? project.upstream.owner) : 'Acrelate'}</dd>
+      {project.upstream && (
+        <Fragment>
+          <dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.license')}</dt>
+          <dd class="my-3">
+            {project.upstream.licenseUrl
+              ? <a class="text-link" href={project.upstream.licenseUrl} target="_blank" rel="noopener">{project.upstream.license} <Icon name="arrow-up-right" class="size-3.5" /></a>
+              : project.upstream.license}
+          </dd>
+        </Fragment>
+      )}
       {project.fork && <dd class="mt-4"><a class="text-link" href={project.fork}>{t(lang, 'label.fork')} <Icon name="arrow-up-right" /></a></dd>}
     </dl>
   </div>

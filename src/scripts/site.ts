@@ -32,18 +32,18 @@ window.addEventListener('scroll', updateHeader, { passive: true });
 window.addEventListener('pageshow', () => setMenu(false));
 updateHeader();
 
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-in');
-      observer.unobserve(entry.target);
-    }
-  });
-  const items = document.querySelectorAll('[data-reveal]');
-  items.forEach((item) => observer.observe(item));
-  root.dataset.js = '1';
+// Load GSAP + ScrollTrigger motion choreography on demand when reduced-motion is off.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let motionLoaded = false;
+function loadMotion() {
+  if (motionLoaded || reducedMotion.matches) return;
+  motionLoaded = true;
+  import('./motion').then(({ initMotion }) => initMotion()).catch(() => {});
 }
+loadMotion();
+reducedMotion.addEventListener('change', () => {
+  if (!reducedMotion.matches) loadMotion();
+});
 
 const filter = document.querySelector<HTMLElement>('[data-filter]');
 const empty = document.querySelector<HTMLElement>('[data-empty]');

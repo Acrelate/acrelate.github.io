@@ -197,6 +197,7 @@ const FIELD_VERT = /* glsl */ `
   uniform float uPulse;
   uniform vec2 uPointer;
   uniform float uPointerActive;
+  uniform float uPointerVel;
   uniform float uPixelRatio;
 
   varying float vAlpha;
@@ -222,13 +223,15 @@ const FIELD_VERT = /* glsl */ `
     vec2 ptrW = uPointer * vec2(3.4, 2.1) - vec2(0.0, 0.62);
     vec2 delta = pos.xy - ptrW;
     float dist = length(delta);
-    float influence = smoothstep(1.45, 0.0, dist) * uPointerActive;
+    float radius = 1.45 + uPointerVel * 0.42;
+    float influence = smoothstep(radius, 0.0, dist) * uPointerActive;
     float influenceSq = influence * influence;
+    float kinetic = 1.0 + uPointerVel * 0.85;
 
     vec2 dir = delta / max(dist, 0.001);
     vec2 tangent = vec2(-dir.y, dir.x);
-    pos.xy += (dir * 0.28 + tangent * 0.26) * influenceSq;
-    pos.z += influenceSq * 0.65;
+    pos.xy += (dir * 0.28 + tangent * (0.26 * kinetic)) * influenceSq;
+    pos.z += influenceSq * (0.65 * kinetic);
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
@@ -240,14 +243,14 @@ const FIELD_VERT = /* glsl */ `
     else baseSize = 11.0;
 
     baseSize *= (0.72 + fract(aSeed * 7.3) * 0.68);
-    baseSize += influenceSq * 12.0 + waveLight * 4.5;
+    baseSize += influenceSq * (12.0 + uPointerVel * 5.0) + waveLight * 4.5;
     gl_PointSize = clamp((baseSize * uPixelRatio) / max(-mvPos.z, 1.8), 2.2, 22.0);
 
     float shimmer = 0.74 + 0.26 * sin(uTime * 1.5 + aSeed * 43.0);
     float baseAlpha = (aRole > 2.5) ? 0.98 : (aRole < 0.5 ? 0.92 : (aRole < 1.5 ? 0.68 : 0.42));
-    vAlpha = (baseAlpha * shimmer + waveLight * 0.28 + influenceSq * 0.42) * (1.0 - uScroll * 0.82);
+    vAlpha = (baseAlpha * shimmer + waveLight * 0.28 + influenceSq * (0.42 + uPointerVel * 0.22)) * (1.0 - uScroll * 0.82);
     vRole = aRole;
-    vEnergy = influenceSq;
+    vEnergy = clamp(influenceSq * kinetic, 0.0, 1.25);
     vWaveLight = waveLight;
     vSeed = aSeed;
   }
@@ -299,6 +302,7 @@ interface GpuResources {
     uPulse: { value: number };
     uPointer: { value: Vector2 };
     uPointerActive: { value: number };
+    uPointerVel: { value: number };
     uPixelRatio: { value: number };
   };
   disposeGpu: () => void;
@@ -326,8 +330,10 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
   let curY = 0;
   let ptrActiveTarget = 0;
   let ptrActiveCur = 0;
+  let ptrVel = 0;
   let scrollTarget = 0;
   let scrollCur = 0;
+  let gsapDrivenScroll = false;
   let pulseTarget = 0;
   let pulseCur = 0;
 
@@ -375,6 +381,7 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
         uPulse: { value: 0 },
         uPointer: { value: new Vector2(0, 0) },
         uPointerActive: { value: 0 },
+        uPointerVel: { value: 0 },
         uPixelRatio: { value: pixelRatio },
       };
       const fieldMat = new ShaderMaterial({
@@ -417,16 +424,29 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
   }
 
   function syncScroll() {
+    if (gsapDrivenScroll) return;
     const h = hero.offsetHeight || window.innerHeight;
     scrollTarget = Math.max(0, Math.min(1, window.scrollY / (h * 0.9)));
   }
 
+  const onGsapScroll = (event: Event) => {
+    const detail = (event as CustomEvent<number>).detail;
+    if (typeof detail === 'number' && Number.isFinite(detail)) {
+      gsapDrivenScroll = true;
+      scrollTarget = Math.max(0, Math.min(1, detail));
+    }
+  };
+
   function renderFrame(elapsed: number) {
     if (!gpu) return;
-    curX += (targetX - curX) * 0.06;
-    curY += (targetY - curY) * 0.06;
+    const dx = targetX - curX;
+    const dy = targetY - curY;
+    curX += dx * 0.06;
+    curY += dy * 0.06;
+    const speed = Math.min(1, Math.hypot(dx, dy) * 2.2);
+    ptrVel += (speed - ptrVel) * 0.1;
     ptrActiveCur += (ptrActiveTarget - ptrActiveCur) * 0.07;
-    scrollCur += (scrollTarget - scrollCur) * 0.075;
+    scrollCur += (scrollTarget - scrollCur) * (gsapDrivenScroll ? 0.14 : 0.075);
     pulseCur += (pulseTarget - pulseCur) * 0.06;
 
     gpu.nebulaUniforms.uTime.value = elapsed;
@@ -438,6 +458,7 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
     gpu.fieldUniforms.uPulse.value = pulseCur;
     gpu.fieldUniforms.uPointer.value.set(curX, curY);
     gpu.fieldUniforms.uPointerActive.value = ptrActiveCur;
+    gpu.fieldUniforms.uPointerVel.value = ptrVel;
 
     gpu.root.rotation.y = -0.1 + curX * 0.22 + Math.sin(elapsed * 0.22) * 0.05;
     gpu.root.rotation.x = 0.05 - curY * 0.14 + Math.cos(elapsed * 0.18) * 0.03;
@@ -523,6 +544,7 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
   motion.addEventListener('change', update);
   desktop.addEventListener('change', update);
   window.addEventListener('scroll', syncScroll, { passive: true });
+  window.addEventListener('acrelate:hero-scroll', onGsapScroll);
   hero.addEventListener('pointermove', onPointerMove, { passive: true });
   hero.addEventListener('pointerleave', onPointerLeave);
   hero.addEventListener('pointerdown', onPointerDown);
@@ -540,6 +562,7 @@ export function mountHero(canvas: HTMLCanvasElement): () => void {
     motion.removeEventListener('change', update);
     desktop.removeEventListener('change', update);
     window.removeEventListener('scroll', syncScroll);
+    window.removeEventListener('acrelate:hero-scroll', onGsapScroll);
     hero.removeEventListener('pointermove', onPointerMove);
     hero.removeEventListener('pointerleave', onPointerLeave);
     hero.removeEventListener('pointerdown', onPointerDown);

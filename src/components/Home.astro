@@ -43,26 +43,26 @@ const pillars = en
   <div class="container-x hero-content">
     <div class="hero-split">
       <div>
-        <p class="eyebrow text-lavender">{en ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
-        <h1 class="hero-title mt-4">
+        <p class="eyebrow text-lavender" data-hero-enter>{en ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
+        <h1 class="hero-title mt-4" data-hero-enter>
           {en ? <Fragment>Ideas into<br /><span>Experiences.</span></Fragment> : <Fragment>让想法<br /><span>成为体验。</span></Fragment>}
         </h1>
       </div>
       <div>
-        <p class="text-balance max-w-[38ch] text-[0.98rem] leading-relaxed text-muted md:text-[1.03rem]">
+        <p class="text-balance max-w-[38ch] text-[0.98rem] leading-relaxed text-muted md:text-[1.03rem]" data-hero-enter>
           {en
             ? 'We build tools, explore possibilities and create digital experiences.'
             : '我们打造工具、探索可能，创作数字互动体验。'}
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a class="btn btn-primary" href={hrefFor(lang, '/work/')}>
+        <div class="mt-6 flex flex-wrap gap-3" data-hero-enter>
+          <a class="btn btn-primary" href={hrefFor(lang, '/work/')} data-magnetic>
             {t(lang, 'action.work')} <Icon name="arrow-up-right" />
           </a>
-          <a class="btn btn-ghost" href={hrefFor(lang, '/experiments/')}>
+          <a class="btn btn-ghost" href={hrefFor(lang, '/experiments/')} data-magnetic>
             {t(lang, 'nav.experiments')} <Icon name="arrow-up-right" />
           </a>
         </div>
-        <p class="eyebrow hero-cue" aria-hidden="true">
+        <p class="eyebrow hero-cue" data-hero-enter aria-hidden="true">
           {en ? 'Move cursor to disturb · Hold stage to disperse' : '移动光标扰动粒子 · 长按画布触发扩散'}
         </p>
       </div>
@@ -94,7 +94,7 @@ const pillars = en
       {leadProject && <ProjectCard project={leadProject} {lang} variant="lead" tone="paper" />}
       {featureProject && <ProjectCard project={featureProject} {lang} variant="feature" tone="paper" />}
       {compactProjects.length > 0 && (
-        <div class="editorial-stack">
+        <div class="editorial-stack" data-stagger-group>
           {compactProjects.map((project, idx) => (
             <ProjectCard
               {project}
@@ -123,7 +123,7 @@ const pillars = en
       </a>
     </div>
 
-    <div class="exp-gallery">
+    <div class="exp-gallery" data-stagger-group>
       {experimentPreviews.map((project) => {
         const base = coverSources(project.cover!);
         const altCover = project.gallery?.[0];
@@ -135,34 +135,36 @@ const pillars = en
           : `${t(lang, 'badge.upstream')} · ${project.upstream?.license ?? ''}`;
 
         return (
-          <article class="exp-card">
+          <article class="exp-card" data-stagger-item data-spotlight>
             <a class="exp-visual" href={detailUrl} aria-label={project.name}>
               <span class="exp-chip">{catLabel} · {originShort}</span>
-              <img
-                class="exp-frame exp-frame--base"
-                src={base.src}
-                srcset={base.srcset}
-                sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
-                width={project.cover!.width}
-                height={project.cover!.height}
-                alt={project.cover!.alt[lang]}
-                loading="lazy"
-                decoding="async"
-              />
-              {alt && altCover && (
+              <span class="parallax-track" data-parallax-track>
                 <img
-                  class="exp-frame exp-frame--alt"
-                  src={alt.src}
-                  srcset={alt.srcset}
+                  class="exp-frame exp-frame--base"
+                  src={base.src}
+                  srcset={base.srcset}
                   sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
-                  width={altCover.width}
-                  height={altCover.height}
-                  alt=""
-                  aria-hidden="true"
+                  width={project.cover!.width}
+                  height={project.cover!.height}
+                  alt={project.cover!.alt[lang]}
                   loading="lazy"
                   decoding="async"
                 />
-              )}
+                {alt && altCover && (
+                  <img
+                    class="exp-frame exp-frame--alt"
+                    src={alt.src}
+                    srcset={alt.srcset}
+                    sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
+                    width={altCover.width}
+                    height={altCover.height}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </span>
             </a>
             <div class="flex flex-wrap items-end justify-between gap-4 p-5 md:p-6">
               <div class="min-w-0 flex-1">
@@ -206,9 +208,9 @@ const pillars = en
         : '我们相信网页不仅是消费内容的窗口，更是创造与实验的场所。'}
     </p>
 
-    <div class="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger-group>
       {pillars.map((item) => (
-        <div>
+        <div data-stagger-item>
           <span class="eyebrow text-lavender">{item.index}</span>
           <h3 class="mt-3 font-display text-xl font-medium">{item.title}</h3>
           <p class="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>

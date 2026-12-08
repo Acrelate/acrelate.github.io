@@ -27,7 +27,7 @@ const coverSizes = variant === 'lead'
     : '(min-width: 1280px) 660px, (min-width: 768px) 54vw, 94vw';
 ---
 {variant === 'poster' ? (
-  <article class:list={['card poster-card min-w-0', project.slug]} data-project data-traits={project.traits.join(' ')}>
+  <article class:list={['card poster-card min-w-0', project.slug]} data-project data-stagger-item data-traits={project.traits.join(' ')}>
     <div class="flex items-center justify-between gap-3">
       <span class:list={['origin-badge', isOriginal ? 'origin-badge--original' : 'origin-badge--upstream']}>
         {originLabel}
@@ -59,6 +59,7 @@ const coverSizes = variant === 'lead'
       variant === 'feature' && 'editorial-feature',
     ]}
     data-project
+    data-reveal={variant === 'lead' || variant === 'feature' ? '' : undefined}
     data-traits={project.traits.join(' ')}
   >
     <a
@@ -71,7 +72,13 @@ const coverSizes = variant === 'lead'
       aria-label={project.name}
     >
       {project.cover ? (
-        <Cover cover={project.cover} {lang} sizes={coverSizes} eager={variant === 'lead'} />
+        variant === 'lead' || variant === 'feature' ? (
+          <span class="parallax-track" data-parallax-track>
+            <Cover cover={project.cover} {lang} sizes={coverSizes} eager={variant === 'lead'} />
+          </span>
+        ) : (
+          <Cover cover={project.cover} {lang} sizes={coverSizes} />
+        )
       ) : (
         <span class="type-cover" aria-hidden="true">
           <span>{project.tech.slice(0, 2).join(' / ')}</span>

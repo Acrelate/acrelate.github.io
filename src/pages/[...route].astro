@@ -32,7 +32,7 @@ const image = project?.cover ? {
   width: project.cover.width,
   height: project.cover.height,
   alt: project.cover.alt[lang],
-} : undefined;
+} : { path: project ? "/og-" + project.slug + ".png" : section === 'home' ? '/og.png' : "/og-" + section + ".png", width: 1200, height: 630, alt: title };
 ---
 <SiteLayout {title} {description} {lang} {path} {image}>
   {section === 'home' && <Home {lang} />}

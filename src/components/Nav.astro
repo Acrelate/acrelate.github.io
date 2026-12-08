@@ -106,15 +106,15 @@ const navLabel = lang === 'en' ? 'Primary' : '主导航';
 </header>
 
 <style>
-  .icon-close {
+  :global(.icon-close) {
     display: none;
   }
 
-  :global(html[data-menu-open]) .icon-menu {
+  :global(html[data-menu-open]) :global(.icon-menu) {
     display: none;
   }
 
-  :global(html[data-menu-open]) .icon-close {
+  :global(html[data-menu-open]) :global(.icon-close) {
     display: block;
   }
 </style>

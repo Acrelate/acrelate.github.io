@@ -12,8 +12,13 @@ export type Locale = 'en' | 'zh';
 export type Localized<T = string> = Record<Locale, T>;
 
 export type ProjectStatus = 'active' | 'experimental' | 'archived';
-/** Categories used by the Experiments filter. */
+/** Technical or interaction traits, shown as tags and used by the Experiments filter. */
 export type Trait = '3d' | 'interactive' | 'visual' | 'audio' | 'ai';
+/**
+ * What an experiment *is*, as opposed to the traits it uses. A browser game and a
+ * 3D scene can both carry the `3d` trait; only the game is a `playgrounds` item.
+ */
+export type ExperimentCategory = '3d-worlds' | 'interactive' | 'playgrounds' | 'generative-art' | 'audio-visual' | 'digital-characters';
 
 /** A responsive WebP pair; `src` is the path without its size suffix and extension. */
 export interface Cover {
@@ -44,7 +49,12 @@ export interface Project {
    * that the organisation follows; the site credits its authors and never claims it.
    */
   origin: 'original' | 'upstream';
-  upstream?: { owner: string; license: string };
+  /** Copyright holder and licence of an upstream project, taken from its own licence file. */
+  upstream?: { owner: string; author?: string; license: string; licenseUrl?: string };
+  /** Display weight on the home page. Omitted for projects that only appear on list pages. */
+  editorialRole?: 'lead' | 'feature' | 'compact';
+  /** Gallery grouping on the Experiments page. Empty for projects that are not experiments. */
+  experimentCategory?: ExperimentCategory;
   /** Canonical repository: Acrelate's own, or the upstream for community projects. */
   repo: string;
   /** Acrelate's mirror of an upstream repository. */
@@ -82,6 +92,8 @@ export const projects: Project[] = [
     visibility: 'public',
     year: 2026,
     origin: 'original',
+    editorialRole: 'lead',
+    experimentCategory: '3d-worlds',
     repo: 'https://github.com/Acrelate/ChristmasWonderland',
     demo: { url: 'https://acrelate.github.io/ChristmasWonderland/' },
     cover: covers('christmas-wonderland', 1600, 1000, {
@@ -149,8 +161,14 @@ export const projects: Project[] = [
     featured: true,
     visibility: 'public',
     year: 2026,
-    origin: 'original',
-    repo: 'https://github.com/Acrelate/SnowLine',
+    // The main branch is a deployment mirror of huiskylabs/cold-smoke; the homage
+    // re-implementation (雪线 SNOW LINE) lives on the repository's `homage` branch.
+    origin: 'upstream',
+    upstream: { owner: 'huiskylabs', author: 'Huisky', license: 'MIT', licenseUrl: 'https://github.com/huiskylabs/cold-smoke/blob/main/LICENSE' },
+    editorialRole: 'feature',
+    experimentCategory: 'playgrounds',
+    repo: 'https://github.com/huiskylabs/cold-smoke',
+    fork: 'https://github.com/Acrelate/SnowLine',
     demo: { url: 'https://acrelate.github.io/SnowLine/' },
     cover: covers('snow-line', 1600, 1000, {
       en: 'A skier in an orange jacket on a sunlit snowy slope, above a sea of clouds and a distant city.',
@@ -230,6 +248,7 @@ export const projects: Project[] = [
     year: 2026,
     origin: 'upstream',
     upstream: { owner: 'datascale-ai', license: 'Apache-2.0' },
+    editorialRole: 'compact',
     repo: 'https://github.com/datascale-ai/opentalking',
     fork: 'https://github.com/Acrelate/opentalking',
     links: [
@@ -286,6 +305,7 @@ export const projects: Project[] = [
     year: 2026,
     origin: 'upstream',
     upstream: { owner: 'syrizelink', license: 'Apache-2.0' },
+    editorialRole: 'compact',
     repo: 'https://github.com/syrizelink/OpenFic',
     fork: 'https://github.com/Acrelate/OpenFic',
     cover: null,

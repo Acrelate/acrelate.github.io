@@ -1,5 +1,5 @@
 ---
-import { publicProjects, type Locale } from '../data/projects';
+import { coverSources, publicProjects, type Locale } from '../data/projects';
 import { SITE } from '../data/site';
 import { hrefFor, t } from '../i18n/ui';
 import Icon from './Icon.astro';
@@ -9,83 +9,228 @@ import ProjectCard from './ProjectCard.astro';
 const { lang } = Astro.props as { lang: Locale };
 const en = lang === 'en';
 const projects = publicProjects();
-const featured = projects.filter((project) => project.featured);
-const directions = [
-  { icon: 'git-branch', title: en ? 'Open-source software' : '开源软件', body: en ? 'Tools built to be used, understood and built on.' : '让工具易于使用、理解和扩展。' },
-  { icon: 'bot', title: en ? 'AI-powered tools' : 'AI 应用', body: en ? 'Exploring how AI can support the way people work and create.' : '探索 AI 如何支持人们工作与创作。' },
-  { icon: 'box', title: en ? 'Interactive experiences' : '互动体验', body: en ? 'Playable worlds and experiments made for the web.' : '为浏览器创作可玩世界与互动实验。' },
-] as const;
+const leadProject = projects.find((project) => project.editorialRole === 'lead') ?? projects[0];
+const featureProject = projects.find((project) => project.editorialRole === 'feature');
+const compactProjects = projects.filter((project) => project.editorialRole === 'compact');
+const experimentPreviews = projects.filter((project) => project.experimentCategory && project.cover);
+
+const pillars = en
+  ? [
+      { index: '01', title: 'We build.', body: 'Open-source tools crafted to be used, understood and extended.' },
+      { index: '02', title: 'We experiment.', body: 'Playable worlds, WebGL scenes and interactive sketches for the web.' },
+      { index: '03', title: 'We explore.', body: 'Practical AI workflows where software, design and craft intersect.' },
+      { index: '04', title: 'We share.', body: 'Public repositories with clear attribution to every upstream author.' },
+    ]
+  : [
+      { index: '01', title: '动手构建。', body: '打磨易于使用、清晰透明、可持续扩展的开源工具。' },
+      { index: '02', title: '持续实验。', body: '在浏览器里创作可玩世界、WebGL 场景与互动视觉实验。' },
+      { index: '03', title: '保持探索。', body: '在软件、设计与人工智能的交汇处实践新的创作方式。' },
+      { index: '04', title: '开源分享。', body: '公开发布作品，并清晰标注每一项原创与上游开源归属。' },
+    ];
 ---
-<div class="container-x">
-  <section class="studio-hero relative flex flex-col justify-center">
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-orbit orbit-outer"></div>
-      <div class="hero-orbit orbit-inner"></div>
-      <Mark class="hero-logo" />
-      <canvas data-hero-canvas></canvas>
-    </div>
-    <div class="hero-copy relative">
-      <p class="eyebrow text-lavender">{en ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
-      <h1 class="hero-title mt-7 font-display font-semibold">{en ? <Fragment>Ideas into<br /><span>Experiences.</span></Fragment> : <Fragment>让想法<br /><span>成为体验。</span></Fragment>}</h1>
-      <p class="mt-6 max-w-[29rem] text-base leading-relaxed text-muted md:text-lg">{en ? 'We build open-source tools, explore AI, and make interactive experiences for the web.' : '我们构建开源工具、探索人工智能，并为浏览器创作互动体验。'}</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={hrefFor(lang, '/work/')}>{t(lang, 'action.work')} <Icon name="arrow-up-right" /></a>
-        <a class="btn btn-ghost" href={SITE.github}>{t(lang, 'action.github')} <Icon name="github" /></a>
+
+<!-- 1. HERO (VOID #08090D — Exhibition Stage + 14k AL Particle Constellation) -->
+<section class="studio-hero" aria-label={en ? 'Introduction' : '工作室介绍'}>
+  <div class="hero-stage-layer" aria-hidden="true">
+    <div class="hero-fallback">
+      <div class="hero-fallback-frame">
+        <Mark class="hero-fallback-mark" />
       </div>
     </div>
-    <div class="hero-caption eyebrow flex items-center justify-between gap-4 border-b border-line pb-5">
-      <a class="inline-flex items-center gap-2 hover:text-white" href="#featured"><Icon name="arrow-down" /> {en ? 'Selected work' : '精选作品'}</a>
+    <canvas data-hero-canvas></canvas>
+  </div>
+
+  <div class="container-x hero-content">
+    <div class="hero-split">
+      <div>
+        <p class="eyebrow text-lavender">{en ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
+        <h1 class="hero-title mt-4">
+          {en ? <Fragment>Ideas into<br /><span>Experiences.</span></Fragment> : <Fragment>让想法<br /><span>成为体验。</span></Fragment>}
+        </h1>
+      </div>
+      <div>
+        <p class="text-balance max-w-[38ch] text-[0.98rem] leading-relaxed text-muted md:text-[1.03rem]">
+          {en
+            ? 'We build tools, explore possibilities and create digital experiences.'
+            : '我们打造工具、探索可能，创作数字互动体验。'}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href={hrefFor(lang, '/work/')}>
+            {t(lang, 'action.work')} <Icon name="arrow-up-right" />
+          </a>
+          <a class="btn btn-ghost" href={hrefFor(lang, '/experiments/')}>
+            {t(lang, 'nav.experiments')} <Icon name="arrow-up-right" />
+          </a>
+        </div>
+        <p class="eyebrow hero-cue" aria-hidden="true">
+          {en ? 'Move cursor to disturb · Hold stage to disperse' : '移动光标扰动粒子 · 长按画布触发扩散'}
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-bottom-bar eyebrow">
+      <a class="inline-flex items-center gap-2 transition-colors hover:text-white" href="#featured">
+        <Icon name="arrow-down" class="size-3.5" /> {en ? 'Selected work' : '精选作品'}
+      </a>
       <span>ACRELATE / EST. {SITE.founded}</span>
     </div>
-  </section>
-  <section class="section-space" id="featured">
+  </div>
+</section>
+
+<!-- 2. SELECTED WORKS (WARM PAPER #F1F0EC — Editorial Asymmetric Rhythm) -->
+<section class="surface-paper section-space" id="featured">
+  <div class="container-x">
     <div class="section-heading" data-reveal>
-      <h2>{en ? 'Selected work' : '精选作品'}</h2>
-      <a class="text-link" href={hrefFor(lang, '/work/')}>{t(lang, 'action.all')} <Icon name="arrow-up-right" /></a>
+      <div>
+        <p class="eyebrow">{en ? '01 / Selected work' : '01 / 精选作品'}</p>
+        <h2 class="mt-3">{en ? 'Selected work' : '精选作品'}</h2>
+      </div>
+      <a class="text-link" href={hrefFor(lang, '/work/')}>
+        {t(lang, 'action.all')} <Icon name="arrow-up-right" />
+      </a>
     </div>
-    <div class="work-grid">{featured.map((project) => <ProjectCard {project} {lang} />)}</div>
-  </section>
-  <section class="section-space border-t border-line">
-    <div class="section-heading" data-reveal><h2>{en ? 'What we do' : '我们做什么'}</h2></div>
-    <div class="grid gap-8 md:grid-cols-3">
-      {directions.map(({ icon, title, body }) => (
-        <div class="border-t border-line pt-6">
-          <Icon name={icon} class="size-6 text-violet" />
-          <h3 class="mt-5 font-display text-xl font-medium">{title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+
+    <div class="editorial-grid">
+      {leadProject && <ProjectCard project={leadProject} {lang} variant="lead" tone="paper" />}
+      {featureProject && <ProjectCard project={featureProject} {lang} variant="feature" tone="paper" />}
+      {compactProjects.length > 0 && (
+        <div class="editorial-stack">
+          {compactProjects.map((project, idx) => (
+            <ProjectCard
+              {project}
+              {lang}
+              variant="poster"
+              tone="paper"
+              index={String(idx + 3).padStart(2, '0')}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- 3. EXPERIMENTS PREVIEW (VOID #08090D — Dark Visual Gallery) -->
+<section class="section-space border-t border-line bg-void">
+  <div class="container-x">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow text-lavender">{en ? '02 / Experiments' : '02 / 创意实验'}</p>
+        <h2 class="mt-3">{t(lang, 'nav.experiments')}</h2>
+      </div>
+      <a class="text-link" href={hrefFor(lang, '/experiments/')}>
+        {t(lang, 'action.all')} <Icon name="arrow-up-right" />
+      </a>
+    </div>
+
+    <div class="exp-gallery">
+      {experimentPreviews.map((project) => {
+        const base = coverSources(project.cover!);
+        const altCover = project.gallery?.[0];
+        const alt = altCover ? coverSources(altCover) : null;
+        const detailUrl = hrefFor(lang, `/experiments/${project.slug}/`);
+        const catLabel = project.experimentCategory ? t(lang, `exp.${project.experimentCategory}`) : project.category[lang];
+        const originShort = project.origin === 'original'
+          ? t(lang, 'badge.original')
+          : `${t(lang, 'badge.upstream')} · ${project.upstream?.license ?? ''}`;
+
+        return (
+          <article class="exp-card">
+            <a class="exp-visual" href={detailUrl} aria-label={project.name}>
+              <span class="exp-chip">{catLabel} · {originShort}</span>
+              <img
+                class="exp-frame exp-frame--base"
+                src={base.src}
+                srcset={base.srcset}
+                sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
+                width={project.cover!.width}
+                height={project.cover!.height}
+                alt={project.cover!.alt[lang]}
+                loading="lazy"
+                decoding="async"
+              />
+              {alt && altCover && (
+                <img
+                  class="exp-frame exp-frame--alt"
+                  src={alt.src}
+                  srcset={alt.srcset}
+                  sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
+                  width={altCover.width}
+                  height={altCover.height}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </a>
+            <div class="flex flex-wrap items-end justify-between gap-4 p-5 md:p-6">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display text-xl font-semibold tracking-tight md:text-2xl">
+                  <a class="inline-flex items-center gap-2 transition-colors hover:text-lavender" href={detailUrl}>
+                    {project.name}
+                    <Icon name="arrow-up-right" class="size-4 text-muted" />
+                  </a>
+                </h3>
+                <p class="mt-2 max-w-[44ch] text-sm leading-relaxed text-muted">{project.tagline[lang]}</p>
+                <ul class="mt-3.5 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-xs text-muted">
+                  {project.tech.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+              {project.demo && (
+                <a class="btn btn-ghost btn-sm shrink-0" href={project.demo.url} target="_blank" rel="noopener">
+                  {t(lang, 'action.demo')} <Icon name="arrow-up-right" class="size-3.5" />
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 4. STUDIO STATEMENT (Merged What We Do + About Acrelate) -->
+<section class="section-space border-t border-line bg-void">
+  <div class="container-x">
+    <div class="section-heading" data-reveal>
+      <p class="eyebrow text-lavender">{en ? '03 / Studio statement' : '03 / 工作室宣言'}</p>
+      <a class="text-link" href={hrefFor(lang, '/about/')}>
+        {en ? 'Meet the studio' : '了解工作室'} <Icon name="arrow-up-right" />
+      </a>
+    </div>
+
+    <p class="statement-quote text-balance" data-reveal>
+      {en
+        ? 'We believe the web is a place to create, not just consume.'
+        : '我们相信网页不仅是消费内容的窗口，更是创造与实验的场所。'}
+    </p>
+
+    <div class="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
+      {pillars.map((item) => (
+        <div>
+          <span class="eyebrow text-lavender">{item.index}</span>
+          <h3 class="mt-3 font-display text-xl font-medium">{item.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
         </div>
       ))}
     </div>
-  </section>
-  <section class="section-space border-t border-line">
-    <div class="section-heading" data-reveal>
-      <h2>{t(lang, 'nav.experiments')}</h2>
-      <a class="text-link" href={hrefFor(lang, '/experiments/')}>{t(lang, 'action.all')} <Icon name="arrow-up-right" /></a>
-    </div>
-    {projects.filter((project) => project.demo && project.traits.length).map((project) => (
-      <a class="experiment-row" href={project.demo?.url} target="_blank" rel="noopener">
-        <span class="font-display text-xl">{project.name}</span>
-        <span class="text-link">{t(lang, 'action.demo')} <Icon name="arrow-up-right" /></span>
-      </a>
-    ))}
-  </section>
-  <section class="section-space border-t border-line">
-    <div class="section-heading" data-reveal>
-      <h2>{en ? 'About Acrelate' : '关于 Acrelate'}</h2>
-      <a class="text-link" href={hrefFor(lang, '/about/')}>{en ? 'Meet the studio' : '了解工作室'} <Icon name="arrow-up-right" /></a>
-    </div>
-    <p class="max-w-[40rem] text-lg leading-relaxed text-muted">{en ? 'Acrelate is an independent studio working where software, design and play meet. We share what we build so others can use it, learn from it, and make it their own.' : 'Acrelate 是一家独立工作室，在软件、设计与游戏体验的交叉处展开创作。我们分享自己的作品，让更多人使用、学习和继续创作。'}</p>
-  </section>
-</div>
+  </div>
+</section>
+
 <script>
   const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1024px) and (pointer: fine)');
-  if (canvas && desktop.matches && !motion.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+  const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+
+  if (canvas && desktop.matches && !motion.matches && !saveData) {
     const start = () => import('../scripts/hero').then(({ mountHero }) => mountHero(canvas)).catch(() => {});
-    window.addEventListener('load', () => {
-      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2500 });
-      else setTimeout(start, 400);
-    }, { once: true });
+    const schedule = () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1500 });
+      else setTimeout(start, 200);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
   }
 </script>

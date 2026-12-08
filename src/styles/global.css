@@ -1,0 +1,547 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* Design tokens from the brand guidelines. Dark surfaces carry most of the page,
+   white and grey carry the text, violet is reserved for emphasis and interaction. */
+@theme {
+  --color-*: initial;
+  --color-void: #08090d;
+  --color-surface: #15161d;
+  --color-line: #282932;
+  --color-muted: #a1a1aa;
+  --color-violet: #8585ff;
+  --color-lavender: #b7a2ff;
+  --color-white: #ffffff;
+  --color-navy: #102441;
+
+  --font-display: "Geist", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Inter", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-void);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-white);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-violet);
+    color: var(--color-void);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1280px] px-5 md:px-10 lg:px-16;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[0.75rem] uppercase leading-none tracking-[0.18em] text-muted;
+  }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[0.9375rem] leading-none font-medium transition-[background-color,color,border-color,transform] duration-300 ease-out-quart select-none active:scale-[0.97];
+  }
+
+  .btn-primary {
+    @apply bg-white text-void hover:bg-violet;
+  }
+
+  .btn-ghost {
+    @apply border border-line text-white hover:border-violet hover:text-violet;
+  }
+
+  .btn-sm {
+    @apply h-9 rounded-lg px-4 text-[0.8125rem];
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-void/70 px-2.5 py-1 font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-white/80 uppercase;
+  }
+
+  .skip-link {
+    @apply fixed top-3 left-3 z-[60] -translate-y-24 rounded-lg bg-white px-4 py-2 text-sm font-medium text-void transition-transform focus:translate-y-0;
+  }
+
+  /* Numbers and labels that sit on a hairline rule. */
+  .rule-row {
+    @apply flex items-center gap-4 border-t border-line pt-6;
+  }
+}
+
+/* ---------- Header ---------------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 300ms ease-out,
+    border-color 300ms ease-out;
+}
+
+html[data-scrolled] .site-header {
+  background: color-mix(in srgb, var(--color-void) 84%, transparent);
+  border-bottom-color: var(--color-line);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+html[data-menu-open] .site-header {
+  background: var(--color-void);
+  border-bottom-color: var(--color-line);
+}
+
+html[data-menu-open] body {
+  overflow: hidden;
+}
+
+.menu-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 200ms ease-out,
+    transform 350ms var(--ease-out-expo),
+    visibility 0s linear 350ms;
+}
+
+html[data-menu-open] .menu-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 200ms ease-out,
+    transform 350ms var(--ease-out-expo);
+}
+
+.nav-link {
+  position: relative;
+  transition: color 200ms ease-out;
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--color-white);
+}
+
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 9999px;
+  background: var(--color-violet);
+}
+
+/* ---------- Motion ------------------------------------------------------------------ */
+
+/* Above-the-fold content eases in as the page loads. */
+html[data-js] [data-intro] {
+  opacity: 0;
+  transform: translateY(22px);
+  animation: intro 900ms var(--ease-out-expo) forwards;
+  animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+
+@keyframes intro {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Everything below the fold waits for the viewport. */
+html[data-js] [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms var(--ease-out-quart),
+    transform 900ms var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+html[data-js] [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Covers settle as they scroll into view (browsers with scroll-driven animation). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-zoom {
+      animation: cover-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100% cover 40%;
+    }
+  }
+}
+
+@keyframes cover-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-js] [data-intro],
+  html[data-js] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Cross-document view transitions give every navigation a light fade (Chromium). */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-old(root) {
+    animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0, 0, 0, 1) 80ms both vt-in;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Cards -------------------------------------------------------------------- */
+
+.card .cover-img {
+  transition:
+    transform 800ms var(--ease-out-expo),
+    filter 500ms ease-out;
+}
+
+.card:hover .cover-img,
+.card:focus-within .cover-img {
+  transform: scale(1.04);
+}
+
+.card:hover .cover-img {
+  filter: brightness(1.06);
+}
+
+.card .card-actions {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 250ms ease-out,
+    transform 450ms var(--ease-out-expo);
+}
+
+.card:hover .card-actions,
+.card:focus-within .card-actions {
+  opacity: 1;
+  transform: none;
+}
+
+.card:hover .card-actions,
+.card:focus-within .card-actions {
+  transition-delay: 60ms;
+}
+
+@media (hover: none) {
+  .card .card-actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card .card-title {
+  transition: transform 450ms var(--ease-out-expo);
+}
+
+.card .card-title .arrow {
+  display: inline-flex;
+  color: var(--color-muted);
+  transition:
+    color 200ms ease-out,
+    transform 450ms var(--ease-out-expo);
+}
+
+.card:hover .card-title,
+.card:focus-within .card-title {
+  transform: translateX(6px);
+}
+
+.card:hover .card-title .arrow,
+.card:focus-within .card-title .arrow {
+  color: var(--color-violet);
+  transform: translate(2px, -2px);
+}
+
+/* A typographic stand-in for projects without a cover image. */
+.gen-cover {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-violet) 18%, transparent), transparent 62%),
+    var(--color-surface);
+}
+
+.gen-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom left, #000, transparent 72%);
+  opacity: 0.55;
+}
+
+.gen-cover__letter {
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.26em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 420px;
+  font-size: 64cqw;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-lavender) 62%, transparent);
+}
+
+.gen-cover__mark {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  width: 9cqw;
+  color: var(--color-muted);
+}
+
+/* ---------- Hero --------------------------------------------------------------------- */
+
+.hero-stage {
+  opacity: 0.55;
+}
+
+@media (min-width: 1024px) {
+  .hero-stage {
+    opacity: 1;
+  }
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1400ms ease-out;
+}
+
+.hero-stage.is-live .hero-canvas {
+  opacity: 1;
+}
+
+.hero-stage .hero-mark {
+  transition: opacity 900ms ease-out;
+}
+
+.hero-stage.is-live .hero-mark {
+  opacity: 0;
+}
+
+/* ---------- Small utilities ---------------------------------------------------------- */
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Page layouts */
+.menu-panel { background: var(--color-void); }
+[hidden] { display: none !important; }
+#featured { scroll-margin-top: 72px; }
+
+.studio-hero {
+  min-height: clamp(640px, 76svh, 860px);
+  padding: 138px 0 104px;
+}
+
+.hero-copy { z-index: 1; }
+.hero-title {
+  font-size: clamp(3.05rem, 7vw, 5.5rem);
+  letter-spacing: -0.068em;
+  line-height: 0.99;
+}
+.hero-title span { color: var(--color-lavender); }
+.hero-caption { position: absolute; inset: auto 0 0; font-size: 0.65rem; }
+.hero-art {
+  position: absolute;
+  inset: 82px -16px 38% auto;
+  width: min(43vw, 510px);
+  aspect-ratio: 1;
+  height: auto;
+  bottom: auto;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  pointer-events: none;
+  opacity: 0.23;
+  background:
+    radial-gradient(ellipse closest-side, #24213b 0%, #171629 54%, transparent 100%);
+}
+.hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  background-image: radial-gradient(#8d81c58c 0.8px, transparent 0.8px);
+  background-size: 17px 17px;
+  mask-image: radial-gradient(ellipse, black, transparent 69%);
+}
+.hero-orbit {
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border: 1px solid #75688c45;
+  border-radius: 50%;
+  transform: rotate(-23deg) scaleY(0.69);
+}
+.orbit-inner { width: 68%; transform: rotate(32deg) scaleY(0.86); border-color: #60547645; }
+.hero-logo { width: 41%; height: auto; z-index: 1; }
+.hero-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.hero-art canvas.is-live { opacity: 1; }
+
+.page-heading { padding-block: clamp(8rem, 15vw, 12rem) 3rem; }
+.page-heading h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.3vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.page-heading h1 + p {
+  margin-top: 1.2rem;
+  max-width: 41rem;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+.section-space { padding-block: clamp(4rem, 8vw, 7.5rem); }
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.6rem);
+}
+.section-heading h2, .editorial-title {
+  font: 550 clamp(1.75rem, 3.3vw, 2.6rem)/1.13 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.875rem;
+  color: var(--color-lavender);
+}
+.text-link:hover { color: var(--color-white); }
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.8rem 1.5rem;
+  align-items: start;
+}
+.project-cover { aspect-ratio: 8 / 5; }
+.type-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6%;
+}
+.type-cover span { font: 400 3cqw/1 var(--font-mono); color: var(--color-lavender); }
+.type-cover strong {
+  font: 550 clamp(2rem, 10.5cqw, 5rem)/1 var(--font-display);
+  letter-spacing: -0.065em;
+}
+.openfic .gen-cover { background-color: #201a23; }
+.filter-button[aria-pressed="true"] { background: var(--color-lavender); color: var(--color-void); }
+.experiment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-block-start: 1px solid var(--color-line);
+}
+.experiment-row:last-child { border-block-end: 1px solid var(--color-line); }
+.experiment-row:hover { color: var(--color-lavender); }
+
+@media (min-width: 768px) {
+  .work-grid { grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr); }
+  .work-grid > :nth-child(2n) { margin-top: 2.2rem; }
+  .hero-art { width: min(49vw, 580px); inset: 50% -14px auto auto; transform: translateY(-50%); opacity: 0.62; }
+}
+@media (min-width: 1024px) {
+  .hero-art { inset-inline-end: -8px; opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

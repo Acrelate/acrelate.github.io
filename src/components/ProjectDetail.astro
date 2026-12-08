@@ -1,0 +1,55 @@
+---
+import type { Locale, Project } from '../data/projects';
+import { hrefFor, t } from '../i18n/ui';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+
+const { lang, project, section } = Astro.props as { lang: Locale; project: Project; section: 'work' | 'experiments' };
+const en = lang === 'en';
+const list = hrefFor(lang, `/${section}/`);
+---
+<article class="container-x pb-28">
+  <header class="page-heading">
+    <a class="text-link mb-8" href={list}>← {section === 'work' ? t(lang, 'action.back') : (en ? 'Back to experiments' : '返回实验列表')}</a>
+    <p class="eyebrow text-violet">{project.category[lang]}</p>
+    <h1 class="mt-4">{project.name}</h1>
+    <p>{project.tagline[lang]}</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      {project.demo && <a class="btn btn-primary" href={project.demo.url} target="_blank" rel="noopener">{t(lang, 'action.demo')} <Icon name="arrow-up-right" /></a>}
+      <a class="btn btn-ghost" href={project.repo} target="_blank" rel="noopener">{project.upstream ? t(lang, 'label.upstream') : 'GitHub'} <Icon name="arrow-up-right" /></a>
+      {project.links?.map((link) => <a class="btn btn-ghost" href={link.url} target="_blank" rel="noopener">{link.label[lang]} <Icon name="arrow-up-right" /></a>)}
+    </div>
+  </header>
+  {project.cover && <div class="overflow-hidden rounded-xl border border-line"><Cover cover={project.cover} {lang} eager /></div>}
+  <div class="section-space grid gap-12 border-b border-line md:grid-cols-12">
+    <section class="md:col-span-8">
+      <h2 class="editorial-title">{t(lang, 'label.overview')}</h2>
+      {project.overview.map((paragraph) => <p class="mt-5 max-w-prose leading-relaxed text-muted">{paragraph[lang]}</p>)}
+    </section>
+    <dl class="md:col-span-4">
+      <dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.status')}</dt><dd class="my-3">{t(lang, `status.${project.status}`)}</dd>
+      <dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.stack')}</dt><dd class="my-3">{project.tech.join(' · ')}</dd>
+      <dt class="eyebrow border-t border-line pt-4">{t(lang, project.origin === 'original' ? 'label.origin.original' : 'label.origin.upstream')}</dt>
+      <dd class="my-3">{project.upstream ? project.upstream.owner : 'Acrelate'}</dd>
+      {project.upstream && <Fragment><dt class="eyebrow border-t border-line pt-4">{t(lang, 'label.license')}</dt><dd class="my-3">{project.upstream.license}</dd></Fragment>}
+      {project.fork && <dd class="mt-4"><a class="text-link" href={project.fork}>{t(lang, 'label.fork')} <Icon name="arrow-up-right" /></a></dd>}
+    </dl>
+  </div>
+  <section class="section-space border-b border-line">
+    <h2 class="editorial-title mb-8">{t(lang, 'label.highlights')}</h2>
+    <div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
+      {project.highlights.map((highlight) => (
+        <div class="border-t border-line pt-5">
+          <h3 class="font-display text-xl font-medium">{highlight.title[lang]}</h3>
+          <p class="mt-2 max-w-prose leading-relaxed text-muted">{highlight.body[lang]}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+  {project.gallery?.length && (
+    <section class="section-space">
+      <h2 class="editorial-title mb-8">{t(lang, 'label.gallery')}</h2>
+      {project.gallery.map((cover) => <div class="overflow-hidden rounded-xl border border-line"><Cover {cover} {lang} /></div>)}
+    </section>
+  )}
+</article>

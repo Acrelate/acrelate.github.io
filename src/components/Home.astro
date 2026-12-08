@@ -1,0 +1,91 @@
+---
+import { publicProjects, type Locale } from '../data/projects';
+import { SITE } from '../data/site';
+import { hrefFor, t } from '../i18n/ui';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const en = lang === 'en';
+const projects = publicProjects();
+const featured = projects.filter((project) => project.featured);
+const directions = [
+  { icon: 'git-branch', title: en ? 'Open-source software' : '开源软件', body: en ? 'Tools built to be used, understood and built on.' : '让工具易于使用、理解和扩展。' },
+  { icon: 'bot', title: en ? 'AI-powered tools' : 'AI 应用', body: en ? 'Exploring how AI can support the way people work and create.' : '探索 AI 如何支持人们工作与创作。' },
+  { icon: 'box', title: en ? 'Interactive experiences' : '互动体验', body: en ? 'Playable worlds and experiments made for the web.' : '为浏览器创作可玩世界与互动实验。' },
+] as const;
+---
+<div class="container-x">
+  <section class="studio-hero relative flex flex-col justify-center">
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-orbit orbit-outer"></div>
+      <div class="hero-orbit orbit-inner"></div>
+      <Mark class="hero-logo" />
+      <canvas data-hero-canvas></canvas>
+    </div>
+    <div class="hero-copy relative">
+      <p class="eyebrow text-lavender">{en ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
+      <h1 class="hero-title mt-7 font-display font-semibold">{en ? <Fragment>Ideas into<br /><span>Experiences.</span></Fragment> : <Fragment>让想法<br /><span>成为体验。</span></Fragment>}</h1>
+      <p class="mt-6 max-w-[29rem] text-base leading-relaxed text-muted md:text-lg">{en ? 'We build open-source tools, explore AI, and make interactive experiences for the web.' : '我们构建开源工具、探索人工智能，并为浏览器创作互动体验。'}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={hrefFor(lang, '/work/')}>{t(lang, 'action.work')} <Icon name="arrow-up-right" /></a>
+        <a class="btn btn-ghost" href={SITE.github}>{t(lang, 'action.github')} <Icon name="github" /></a>
+      </div>
+    </div>
+    <div class="hero-caption eyebrow flex items-center justify-between gap-4 border-b border-line pb-5">
+      <a class="inline-flex items-center gap-2 hover:text-white" href="#featured"><Icon name="arrow-down" /> {en ? 'Selected work' : '精选作品'}</a>
+      <span>ACRELATE / EST. {SITE.founded}</span>
+    </div>
+  </section>
+  <section class="section-space" id="featured">
+    <div class="section-heading" data-reveal>
+      <h2>{en ? 'Selected work' : '精选作品'}</h2>
+      <a class="text-link" href={hrefFor(lang, '/work/')}>{t(lang, 'action.all')} <Icon name="arrow-up-right" /></a>
+    </div>
+    <div class="work-grid">{featured.map((project) => <ProjectCard {project} {lang} />)}</div>
+  </section>
+  <section class="section-space border-t border-line">
+    <div class="section-heading" data-reveal><h2>{en ? 'What we do' : '我们做什么'}</h2></div>
+    <div class="grid gap-8 md:grid-cols-3">
+      {directions.map(({ icon, title, body }) => (
+        <div class="border-t border-line pt-6">
+          <Icon name={icon} class="size-6 text-violet" />
+          <h3 class="mt-5 font-display text-xl font-medium">{title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="section-space border-t border-line">
+    <div class="section-heading" data-reveal>
+      <h2>{t(lang, 'nav.experiments')}</h2>
+      <a class="text-link" href={hrefFor(lang, '/experiments/')}>{t(lang, 'action.all')} <Icon name="arrow-up-right" /></a>
+    </div>
+    {projects.filter((project) => project.demo && project.traits.length).map((project) => (
+      <a class="experiment-row" href={project.demo?.url} target="_blank" rel="noopener">
+        <span class="font-display text-xl">{project.name}</span>
+        <span class="text-link">{t(lang, 'action.demo')} <Icon name="arrow-up-right" /></span>
+      </a>
+    ))}
+  </section>
+  <section class="section-space border-t border-line">
+    <div class="section-heading" data-reveal>
+      <h2>{en ? 'About Acrelate' : '关于 Acrelate'}</h2>
+      <a class="text-link" href={hrefFor(lang, '/about/')}>{en ? 'Meet the studio' : '了解工作室'} <Icon name="arrow-up-right" /></a>
+    </div>
+    <p class="max-w-[40rem] text-lg leading-relaxed text-muted">{en ? 'Acrelate is an independent studio working where software, design and play meet. We share what we build so others can use it, learn from it, and make it their own.' : 'Acrelate 是一家独立工作室，在软件、设计与游戏体验的交叉处展开创作。我们分享自己的作品，让更多人使用、学习和继续创作。'}</p>
+  </section>
+</div>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 1024px) and (pointer: fine)');
+  if (canvas && desktop.matches && !motion.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+    const start = () => import('../scripts/hero').then(({ mountHero }) => mountHero(canvas)).catch(() => {});
+    window.addEventListener('load', () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 400);
+    }, { once: true });
+  }
+</script>

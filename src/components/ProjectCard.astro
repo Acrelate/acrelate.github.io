@@ -1,0 +1,44 @@
+---
+import type { Locale, Project } from '../data/projects';
+import { hrefFor, t } from '../i18n/ui';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+  section?: 'work' | 'experiments';
+}
+const { project, lang, section = 'work' } = Astro.props;
+const url = hrefFor(lang, `/${section}/${project.slug}/`);
+---
+<article class:list={['card min-w-0', project.slug]} data-project data-traits={project.traits.join(' ')}>
+  <a class:list={['project-cover block overflow-hidden rounded-xl border border-line', !project.cover && 'gen-cover']} href={url} aria-label={project.name}>
+    {project.cover ? (
+      <Cover cover={project.cover} {lang} sizes="(min-width: 1280px) 660px, (min-width: 768px) 54vw, 94vw" />
+    ) : (
+      <span class="type-cover" aria-hidden="true">
+        <span>{project.tech.slice(0, 2).join(' / ')}</span>
+        <strong>{project.name}</strong>
+      </span>
+    )}
+  </a>
+  <div class="pt-5">
+    <p class="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span>{project.category[lang]}</span>
+      <span class="text-violet" aria-hidden="true">·</span>
+      <span>{t(lang, `status.${project.status}`)}</span>
+    </p>
+    <h3 class="card-title mt-3 font-display text-2xl font-medium tracking-tight">
+      <a class="inline-flex items-center gap-3 hover:text-violet" href={url}>{project.name}<Icon class="arrow size-4" name="arrow-up-right" /></a>
+    </h3>
+    <p class="mt-2 max-w-prose text-sm leading-relaxed text-muted">{project.tagline[lang]}</p>
+    <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-muted">
+      {project.tech.map((tech) => <li>{tech}</li>)}
+    </ul>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {project.demo && <a class="btn btn-ghost btn-sm" href={project.demo.url} target="_blank" rel="noopener">{t(lang, 'action.demo')} <Icon name="arrow-up-right" /></a>}
+      <a class="btn btn-ghost btn-sm" href={project.repo} target="_blank" rel="noopener">GitHub <Icon name="arrow-up-right" /></a>
+    </div>
+  </div>
+</article>

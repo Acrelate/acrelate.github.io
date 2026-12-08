@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Two-digit index shown in violet, e.g. `01`. */
+  index: string;
+  label: string;
+  title?: string;
+  action?: { href: string; label: string };
+  class?: string;
+}
+
+const { index, label, title, action, class: className = '' } = Astro.props;
+---
+
+<div class:list={['mb-12 md:mb-16', className]}>
+  <div class="flex items-center gap-4" data-reveal>
+    <span class="eyebrow text-violet">{index}</span>
+    <span class="eyebrow">{label}</span>
+    <span class="h-px flex-1 bg-line"></span>
+    {
+      action && (
+        <a class="eyebrow flex shrink-0 items-center gap-2 text-white transition-colors hover:text-violet" href={action.href}>
+          {action.label} <Icon name="arrow-up-right" class="size-3.5" />
+        </a>
+      )
+    }
+  </div>
+  {
+    title && (
+      <h2 class="text-balance mt-6 max-w-[22ch] font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-medium leading-[1.1] tracking-[-0.03em]" data-reveal style="--i:1">
+        {title}
+      </h2>
+    )
+  }
+</div>

@@ -1,0 +1,43 @@
+---
+import About from '../components/About.astro';
+import Home from '../components/Home.astro';
+import Listing from '../components/Listing.astro';
+import ProjectDetail from '../components/ProjectDetail.astro';
+import { coverSources } from '../data/projects';
+import { routes } from '../data/routes';
+import { hrefFor, locales, t } from '../i18n/ui';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) => routes.map(({ path, section, project }) => ({
+    params: { route: hrefFor(lang, path).slice(1, -1) || undefined },
+    props: { lang, path, section, project },
+  })));
+}
+
+const { lang, path, section, project } = Astro.props;
+const en = lang === 'en';
+const copy = {
+  home: en ? 'Acrelate — Independent Creative Technology Studio' : 'Acrelate — 独立创意技术工作室',
+  about: en ? 'About Acrelate' : '关于 Acrelate',
+  work: en ? 'Explore the work of Acrelate and open-source projects we follow.' : '探索 Acrelate 的互动作品与我们关注的开源项目。',
+  experiments: en ? 'Explore playable worlds and creative technology experiments from Acrelate.' : '探索 Acrelate 的可玩世界与创意技术实验。',
+};
+const title = project ? `${project.name} — Acrelate` : section === 'home' ? copy.home : `${t(lang, `nav.${section}`)} — Acrelate`;
+const description = project?.tagline[lang] ?? (section === 'home'
+  ? (en ? 'Acrelate builds open-source tools, explores AI and makes interactive experiences for the web.' : 'Acrelate 构建开源工具，探索人工智能，并为浏览器创作互动体验。')
+  : section === 'about' ? copy.home : copy[section]);
+const image = project?.cover ? {
+  path: coverSources(project.cover).src,
+  width: project.cover.width,
+  height: project.cover.height,
+  alt: project.cover.alt[lang],
+} : undefined;
+---
+<SiteLayout {title} {description} {lang} {path} {image}>
+  {section === 'home' && <Home {lang} />}
+  {section === 'about' && <About {lang} />}
+  {(section === 'work' || section === 'experiments') && (project
+    ? <ProjectDetail {lang} {section} {project} />
+    : <Listing {lang} {section} />)}
+</SiteLayout>

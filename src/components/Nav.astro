@@ -1,0 +1,120 @@
+---
+import type { Locale } from '../data/projects';
+import { hrefFor, localeMeta, t } from '../i18n/ui';
+import { SITE } from '../data/site';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+interface Props {
+  lang: Locale;
+  /** English route of the current page. */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const links = [
+  { href: '/', key: 'nav.home' },
+  { href: '/work/', key: 'nav.work' },
+  { href: '/experiments/', key: 'nav.experiments' },
+  { href: '/about/', key: 'nav.about' },
+] as const;
+const other = lang === 'en' ? 'zh' : 'en';
+const navLabel = lang === 'en' ? 'Primary' : '主导航';
+---
+
+<header class="site-header" data-nav>
+  <div class="container-x flex h-[72px] items-center justify-between gap-6">
+    <a href={hrefFor(lang, '/')} class="flex items-center gap-3 text-white" aria-label="Acrelate">
+      <Mark class="h-6 w-auto" />
+      <span class="hidden font-display text-[0.9375rem] font-semibold tracking-[0.24em] sm:inline">ACRELATE</span>
+    </a>
+
+    <nav class="hidden items-center gap-9 md:flex" aria-label={navLabel}>
+      {
+        links.map((link) => (
+          <a
+            class="eyebrow nav-link hover:text-white"
+            aria-current={path === link.href ? 'page' : undefined}
+            href={hrefFor(lang, link.href)}
+          >
+            {t(lang, link.key)}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      <a
+        class="eyebrow rounded-lg px-3 py-2 text-white transition-colors hover:text-violet"
+        href={hrefFor(other, path)}
+        hreflang={localeMeta[other].htmlLang}
+        lang={localeMeta[other].htmlLang}
+      >
+        {localeMeta[other].label}
+      </a>
+      <a
+        class="flex size-10 items-center justify-center rounded-lg text-white transition-colors hover:text-violet"
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t(lang, 'nav.github')}
+      >
+        <Icon name="github" class="size-[18px]" />
+      </a>
+      <button
+        class="flex size-10 items-center justify-center rounded-lg text-white transition-colors hover:text-violet md:hidden"
+        type="button"
+        data-menu-toggle
+        data-open={t(lang, 'nav.menu')}
+        data-close={t(lang, 'nav.close')}
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span class="sr-only">{t(lang, 'nav.menu')}</span>
+        <Icon name="menu" class="icon-menu size-5" />
+        <Icon name="close" class="icon-close size-5" />
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-panel fixed inset-x-0 top-[72px] bottom-0 overflow-y-auto md:hidden" id="site-menu" data-menu>
+    <nav class="container-x flex flex-col pt-6" aria-label={navLabel}>
+      {
+        links.map((link) => (
+          <a
+            class="flex items-center justify-between border-b border-line py-5 font-display text-[2rem] font-medium tracking-[-0.03em] text-white"
+            href={hrefFor(lang, link.href)}
+            aria-current={path === link.href ? 'page' : undefined}
+          >
+            <span>
+              {t(lang, link.key)}
+            </span>
+            <Icon name="arrow-up-right" class="size-6 text-muted" />
+          </a>
+        ))
+      }
+    </nav>
+    <div class="container-x flex flex-wrap items-center gap-3 pt-10">
+      <a class="btn btn-ghost btn-sm" href={hrefFor(other, path)} hreflang={localeMeta[other].htmlLang} lang={localeMeta[other].htmlLang}>
+        {localeMeta[other].label}
+      </a>
+      <a class="btn btn-ghost btn-sm" href={SITE.github} target="_blank" rel="noopener noreferrer">
+        GitHub <Icon name="arrow-up-right" class="size-3.5" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .icon-close {
+    display: none;
+  }
+
+  :global(html[data-menu-open]) .icon-menu {
+    display: none;
+  }
+
+  :global(html[data-menu-open]) .icon-close {
+    display: block;
+  }
+</style>

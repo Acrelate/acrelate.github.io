@@ -1,0 +1,22 @@
+---
+import { MARK_D, MARK_VIEW } from '../brand/markPath';
+
+interface Props {
+  class?: string;
+  /** Accessible name. Omit for a decorative mark. */
+  label?: string;
+}
+
+const { class: className = 'h-6 w-auto', label } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${MARK_VIEW.w} ${MARK_VIEW.h}`}
+  fill="currentColor"
+  role={label ? 'img' : undefined}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {label && <title>{label}</title>}
+  <path d={MARK_D}></path>
+</svg>

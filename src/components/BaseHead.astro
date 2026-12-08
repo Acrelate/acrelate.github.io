@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import type { Locale } from '../data/projects';
+import { SITE } from '../data/site';
+import { localeMeta } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  /** English route of the page, e.g. `/work/snow-line/`; used for canonical and hreflang. */
+  path: string;
+  /** Every language this page exists in. */
+  alternates: { code: Locale; href: string }[];
+  image?: { path: string; width: number; height: number; alt?: string };
+}
+
+const { title, description, lang, alternates, image = SITE.ogImage } = Astro.props;
+const canonical = SITE.url + alternates.find((a) => a.code === lang)!.href;
+const defaultHref = SITE.url + alternates.find((a) => a.code === 'en')!.href;
+
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{alternates.map((a) => <link rel="alternate" hreflang={localeMeta[a.code].htmlLang.toLowerCase()} href={SITE.url + a.href} />)}
+<link rel="alternate" hreflang="x-default" href={defaultHref} />
+<meta name="generator" content={Astro.generator} />
+<meta name="author" content="Acrelate" />
+<meta name="theme-color" content="#08090d" />
+<meta name="color-scheme" content="dark" />
+
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="sitemap" href="/sitemap.xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Acrelate" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={SITE.url + image.path} />
+<meta property="og:image:width" content={String(image.width)} />
+<meta property="og:image:height" content={String(image.height)} />
+<meta property="og:image:alt" content={image.alt ?? 'Acrelate — Ideas into Experiences.'} />
+<meta property="og:locale" content={localeMeta[lang].og} />
+{
+  alternates
+    .filter((a) => a.code !== lang)
+    .map((a) => <meta property="og:locale:alternate" content={localeMeta[a.code].og} />)
+}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={SITE.url + image.path} />
+
+<link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

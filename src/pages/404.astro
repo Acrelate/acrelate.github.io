@@ -1,0 +1,11 @@
+---
+import { t } from '../i18n/ui';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+<SiteLayout lang="en" path="/" title="Page not found — Acrelate" description={t('en', 'notfound.body')}>
+  <section class="container-x page-heading min-h-[60vh]">
+    <h1>{t('en', 'notfound.title')}</h1>
+    <p>{t('en', 'notfound.body')}</p>
+    <a class="btn btn-primary mt-7" href="/">{t('en', 'notfound.home')}</a>
+  </section>
+</SiteLayout>

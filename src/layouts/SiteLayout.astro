@@ -1,0 +1,30 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Nav from '../components/Nav.astro';
+import type { Locale } from '../data/projects';
+import { hrefFor, locales, localeMeta, t } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  path: string;
+  title: string;
+  description: string;
+  image?: { path: string; width: number; height: number; alt?: string };
+}
+
+const { lang, path, title, description, image } = Astro.props;
+const alternates = locales.map((code) => ({ code, href: hrefFor(code, path) }));
+---
+<html lang={localeMeta[lang].htmlLang} id="top">
+  <head>
+    <BaseHead {lang} {path} {title} {description} {alternates} {image} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
+    <Nav {lang} {path} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer {lang} {path} />
+    <script src="../scripts/site.ts"></script>
+  </body>
+</html>

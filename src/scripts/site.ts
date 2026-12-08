@@ -1,0 +1,64 @@
+const root = document.documentElement;
+const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+function setMenu(open: boolean) {
+  root.toggleAttribute('data-menu-open', open);
+  toggle?.setAttribute('aria-expanded', String(open));
+  const label = toggle?.querySelector('span');
+  if (label && toggle) label.textContent = (open ? toggle.dataset.close : toggle.dataset.open) ?? '';
+}
+
+toggle?.addEventListener('click', () => {
+  setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+});
+menu?.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('a')) setMenu(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && root.hasAttribute('data-menu-open')) {
+    setMenu(false);
+    toggle?.focus();
+  }
+});
+matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+  if (event.matches) setMenu(false);
+});
+
+function updateHeader() {
+  root.toggleAttribute('data-scrolled', window.scrollY > 16);
+}
+window.addEventListener('scroll', updateHeader, { passive: true });
+window.addEventListener('pageshow', () => setMenu(false));
+updateHeader();
+
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-in');
+      observer.unobserve(entry.target);
+    }
+  });
+  const items = document.querySelectorAll('[data-reveal]');
+  items.forEach((item) => observer.observe(item));
+  root.dataset.js = '1';
+}
+
+const filter = document.querySelector<HTMLElement>('[data-filter]');
+const empty = document.querySelector<HTMLElement>('[data-empty]');
+if (filter && empty) {
+  const projects = document.querySelectorAll<HTMLElement>('[data-project]');
+  const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-trait]');
+  filter.hidden = false;
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const trait = button.dataset.trait ?? 'all';
+    buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+    let visible = 0;
+    projects.forEach((project) => {
+      project.hidden = trait !== 'all' && !project.dataset.traits?.split(' ').includes(trait);
+      if (!project.hidden) visible++;
+    });
+    empty.hidden = visible !== 0;
+  }));
+}

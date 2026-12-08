@@ -1,0 +1,14 @@
+---
+import { coverSources, type Cover, type Locale } from '../data/projects';
+
+interface Props {
+  cover: Cover;
+  lang: Locale;
+  sizes?: string;
+  eager?: boolean;
+}
+const { cover, lang, sizes = '(min-width: 1280px) 1152px, 94vw', eager = false } = Astro.props;
+const { src, srcset } = coverSources(cover);
+---
+<img class="cover-img h-full w-full object-cover" {src} {srcset} {sizes} width={cover.width} height={cover.height}
+  alt={cover.alt[lang]} loading={eager ? 'eager' : 'lazy'} decoding="async" />

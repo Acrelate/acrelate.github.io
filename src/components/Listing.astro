@@ -1,0 +1,28 @@
+---
+import { publicProjects, type Locale, type Trait } from '../data/projects';
+import { t } from '../i18n/ui';
+import ProjectCard from './ProjectCard.astro';
+
+const { lang, section } = Astro.props as { lang: Locale; section: 'work' | 'experiments' };
+const en = lang === 'en';
+const experiments = section === 'experiments';
+const projects = publicProjects().filter((project) => !experiments || project.traits.length);
+const filters: ('all' | Trait)[] = ['all', '3d', 'interactive', 'visual', 'audio', 'ai'];
+---
+<div class="container-x">
+  <header class="page-heading border-b border-line">
+    <h1>{t(lang, experiments ? 'nav.experiments' : 'nav.work')}</h1>
+    <p>{experiments
+      ? (en ? 'Playable worlds, browser experiments and explorations in creative technology.' : '浏览器里的可玩世界、互动实验与创意技术探索。')
+      : (en ? 'Interactive experiences built at Acrelate, alongside open-source tools we follow.' : 'Acrelate 创作的互动体验，以及我们关注的开源工具。')}</p>
+  </header>
+  <div class="pb-24 pt-10 md:pb-36">
+    {experiments && (
+      <div class="mb-9 flex flex-wrap gap-2" data-filter hidden role="group" aria-label={en ? 'Filter experiments' : '筛选实验'}>
+        {filters.map((trait) => <button type="button" class="btn btn-ghost btn-sm filter-button" data-trait={trait} aria-pressed={trait === 'all'}>{t(lang, `trait.${trait}`)}</button>)}
+      </div>
+    )}
+    <p class="border-y border-line py-10 text-muted" role="status" data-empty hidden>{en ? 'There are no experiments in this category yet.' : '这个分类暂时没有实验。'}</p>
+    <div class="work-grid">{projects.map((project) => <ProjectCard {project} {lang} {section} />)}</div>
+  </div>
+</div>

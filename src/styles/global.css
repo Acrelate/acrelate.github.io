@@ -180,18 +180,35 @@ html[data-menu-open] .menu-panel {
 
 /* ---------- Motion & View Transitions --------------------------------------------- */
 
-html[data-js] [data-reveal] {
+.scroll-progress {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--color-violet), var(--color-lavender));
+  transform: scaleX(0);
+  transform-origin: left center;
   opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 700ms var(--ease-out-quart),
-    transform 900ms var(--ease-out-expo);
-  transition-delay: calc(var(--i, 0) * 90ms);
+  pointer-events: none;
+  transition: opacity 260ms ease-out;
 }
 
-html[data-js] [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
+html[data-scrolled] .scroll-progress {
+  opacity: 0.85;
+}
+
+.parallax-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .parallax-track {
+    height: 112%;
+    margin-top: -6%;
+    will-change: transform;
+  }
 }
 
 @view-transition {
@@ -614,6 +631,7 @@ html[data-js] [data-reveal].is-in {
 }
 
 .exp-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -621,6 +639,27 @@ html[data-js] [data-reveal].is-in {
   border: 1px solid var(--color-line);
   background: var(--color-surface);
   transition: border-color 260ms ease-out;
+}
+
+.exp-card[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(183, 162, 255, 0.12),
+    transparent 62%
+  );
+  transition: opacity 320ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .exp-card[data-spotlight]:hover::before {
+    opacity: 1;
+  }
 }
 
 .exp-card:hover,
@@ -798,10 +837,8 @@ html[data-js] [data-reveal].is-in {
 
 /* Intentional reduced-motion behavior (static clear layout, no abrupt 0.01ms flash hack) */
 @media (prefers-reduced-motion: reduce) {
-  html[data-js] [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .scroll-progress {
+    display: none;
   }
 
   .card .cover-img,

@@ -1,28 +1,253 @@
 ---
-import { publicProjects, type Locale, type Trait } from '../data/projects';
-import { t } from '../i18n/ui';
+import {
+  coverSources,
+  publicProjects,
+  type ExperimentCategory,
+  type Locale,
+  type Trait,
+} from '../data/projects';
+import { hrefFor, t } from '../i18n/ui';
+import Icon from './Icon.astro';
 import ProjectCard from './ProjectCard.astro';
 
 const { lang, section } = Astro.props as { lang: Locale; section: 'work' | 'experiments' };
 const en = lang === 'en';
-const experiments = section === 'experiments';
-const projects = publicProjects().filter((project) => !experiments || project.traits.length);
-const filters: ('all' | Trait)[] = ['all', '3d', 'interactive', 'visual', 'audio', 'ai'];
+const isExperiments = section === 'experiments';
+const allProjects = publicProjects();
+const projects = allProjects.filter((project) => !isExperiments || project.traits.length > 0);
+
+// Work editorial partitions (gracefully handles future additions without template changes)
+const originalCount = projects.filter((p) => p.origin === 'original').length;
+const upstreamCount = projects.length - originalCount;
+const leadProject = projects.find((p) => p.editorialRole === 'lead') ?? projects[0];
+const featureProject = projects.find((p) => p.editorialRole === 'feature' && p.slug !== leadProject?.slug);
+const compactProjects = projects.filter(
+  (p) => p.editorialRole === 'compact' && p.slug !== leadProject?.slug && p.slug !== featureProject?.slug,
+);
+const extraProjects = projects.filter(
+  (p) => p.slug !== leadProject?.slug && p.slug !== featureProject?.slug && !compactProjects.some((c) => c.slug === p.slug),
+);
+
+// Build populated Experiments filters only — never render empty categories
+const allCategories: ExperimentCategory[] = [
+  '3d-worlds',
+  'interactive',
+  'playgrounds',
+  'generative-art',
+  'audio-visual',
+  'digital-characters',
+];
+const allTraits: Trait[] = ['3d', 'interactive', 'visual', 'audio', 'ai'];
+
+interface FilterOption {
+  value: string;
+  label: string;
+  count: number;
+}
+
+const filterOptions: FilterOption[] = [{ value: 'all', label: t(lang, 'trait.all'), count: projects.length }];
+if (isExperiments) {
+  for (const cat of allCategories) {
+    const count = projects.filter((p) => p.experimentCategory === cat).length;
+    if (count > 0) filterOptions.push({ value: `cat:${cat}`, label: t(lang, `exp.${cat}`), count });
+  }
+  for (const trait of allTraits) {
+    const count = projects.filter((p) => p.traits.includes(trait)).length;
+    if (count > 0) filterOptions.push({ value: trait, label: t(lang, `trait.${trait}`), count });
+  }
+}
 ---
-<div class="container-x">
-  <header class="page-heading border-b border-line">
-    <h1>{t(lang, experiments ? 'nav.experiments' : 'nav.work')}</h1>
-    <p>{experiments
-      ? (en ? 'Playable worlds, browser experiments and explorations in creative technology.' : '浏览器里的可玩世界、互动实验与创意技术探索。')
-      : (en ? 'Interactive experiences built at Acrelate, alongside open-source tools we follow.' : 'Acrelate 创作的互动体验，以及我们关注的开源工具。')}</p>
-  </header>
-  <div class="pb-24 pt-10 md:pb-36">
-    {experiments && (
-      <div class="mb-9 flex flex-wrap gap-2" data-filter hidden role="group" aria-label={en ? 'Filter experiments' : '筛选实验'}>
-        {filters.map((trait) => <button type="button" class="btn btn-ghost btn-sm filter-button" data-trait={trait} aria-pressed={trait === 'all'}>{t(lang, `trait.${trait}`)}</button>)}
+
+{!isExperiments ? (
+  <Fragment>
+    <!-- Work Page Hero (Void) -->
+    <header class="container-x page-heading">
+      <p class="eyebrow text-lavender" data-hero-enter>{en ? '01 / Archive' : '01 / 作品归档'}</p>
+      <h1 class="mt-4" data-hero-enter>{t(lang, 'nav.work')}</h1>
+      <p data-hero-enter>
+        {en
+          ? 'Interactive experiences built at Acrelate, alongside open-source tools we mirror and follow with full upstream credit.'
+          : 'Acrelate 创作的互动体验，以及我们镜像、关注并完整署名的开源工具。'}
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6" data-hero-enter>
+        <span class="origin-badge origin-badge--dark-original">
+          {originalCount} {t(lang, 'badge.original')}
+        </span>
+        <span class="origin-badge origin-badge--dark-upstream">
+          {upstreamCount} {t(lang, 'badge.upstream')}
+        </span>
       </div>
-    )}
-    <p class="border-y border-line py-10 text-muted" role="status" data-empty hidden>{en ? 'There are no experiments in this category yet.' : '这个分类暂时没有实验。'}</p>
-    <div class="work-grid">{projects.map((project) => <ProjectCard {project} {lang} {section} />)}</div>
+    </header>
+
+    <!-- Editorial Showcase on Warm Paper (#F1F0EC) -->
+    <section class="surface-paper section-space">
+      <div class="container-x">
+        <div class="editorial-grid">
+          {leadProject && <ProjectCard project={leadProject} {lang} section="work" variant="lead" tone="paper" />}
+          {featureProject && <ProjectCard project={featureProject} {lang} section="work" variant="feature" tone="paper" />}
+          {compactProjects.length > 0 && (
+            <div class="editorial-stack" data-stagger-group>
+              {compactProjects.map((project, idx) => (
+                <ProjectCard
+                  {project}
+                  {lang}
+                  section="work"
+                  variant="poster"
+                  tone="paper"
+                  index={String(idx + 3).padStart(2, '0')}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {extraProjects.length > 0 && (
+          <div class="work-grid mt-14 border-t border-paper-line pt-14">
+            {extraProjects.map((project) => <ProjectCard {project} {lang} section="work" tone="paper" />)}
+          </div>
+        )}
+      </div>
+    </section>
+  </Fragment>
+) : (
+  <div class="container-x">
+    <!-- Experiments Gallery Header (Void) -->
+    <header class="page-heading border-b border-line">
+      <p class="eyebrow text-lavender" data-hero-enter>{en ? '02 / Creative Lab' : '02 / 创意实验室'}</p>
+      <h1 class="mt-4" data-hero-enter>{t(lang, 'nav.experiments')}</h1>
+      <p data-hero-enter>
+        {en
+          ? 'Playable worlds, browser experiments and explorations in creative technology — original works and credited open-source mirrors.'
+          : '浏览器里的可玩世界、互动实验与创意技术探索——涵盖自研实验与清晰署名的开源镜像。'}
+      </p>
+    </header>
+
+    <div class="pb-24 pt-10 md:pb-36">
+      <div class="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <div
+          class="flex flex-wrap gap-2"
+          data-filter
+          hidden
+          role="group"
+          aria-label={en ? 'Filter experiments' : '筛选实验'}
+        >
+          {filterOptions.map((opt) => (
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm filter-button"
+              data-filter-value={opt.value}
+              aria-pressed={opt.value === 'all'}
+            >
+              <span>{opt.label}</span>
+              <span class="font-mono text-[0.68rem] opacity-65">{opt.count}</span>
+            </button>
+          ))}
+        </div>
+        <p class="eyebrow" aria-live="polite">
+          <span data-filter-count>{projects.length}</span> {en ? 'entries' : '项实验'}
+        </p>
+      </div>
+
+      <p class="border-y border-line py-10 text-muted" role="status" data-empty hidden>
+        {en ? 'There are no experiments in this category yet.' : '这个分类暂时没有实验。'}
+      </p>
+
+      <div class="exp-gallery-full" data-stagger-group>
+        {projects.map((project) => {
+          const detailUrl = hrefFor(lang, `/experiments/${project.slug}/`);
+          const isOriginal = project.origin === 'original';
+          const catLabel = project.experimentCategory
+            ? t(lang, `exp.${project.experimentCategory}`)
+            : project.category[lang];
+          const originShort = isOriginal
+            ? t(lang, 'badge.original')
+            : `${t(lang, 'badge.upstream')} · ${project.upstream?.author ?? project.upstream?.owner ?? ''}${project.upstream?.license ? ` · ${project.upstream.license}` : ''}`;
+          const base = project.cover ? coverSources(project.cover) : null;
+          const altCover = project.gallery?.[0];
+          const alt = altCover ? coverSources(altCover) : null;
+
+          return (
+            <article
+              class:list={['exp-card', project.slug, project.cover && 'exp-card--visual']}
+              data-project
+              data-stagger-item
+              data-spotlight
+              data-traits={project.traits.join(' ')}
+              data-category={project.experimentCategory ?? ''}
+            >
+              <a class:list={['exp-visual', !project.cover && 'gen-cover']} href={detailUrl} aria-label={project.name}>
+                <span class="exp-chip">{catLabel}</span>
+                {base && project.cover ? (
+                  <span class="parallax-track" data-parallax-track>
+                    <img
+                      class="exp-frame exp-frame--base"
+                      src={base.src}
+                      srcset={base.srcset}
+                      sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
+                      width={project.cover.width}
+                      height={project.cover.height}
+                      alt={project.cover.alt[lang]}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {alt && altCover && (
+                      <img
+                        class="exp-frame exp-frame--alt"
+                        src={alt.src}
+                        srcset={alt.srcset}
+                        sizes="(min-width: 1280px) 680px, (min-width: 768px) 52vw, 94vw"
+                        width={altCover.width}
+                        height={altCover.height}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                  </span>
+                ) : (
+                  <span class="type-cover" aria-hidden="true">
+                    <span>{project.tech.slice(0, 2).join(' / ')}</span>
+                    <strong>{project.name}</strong>
+                  </span>
+                )}
+              </a>
+              <div class="flex flex-1 flex-col justify-between gap-5 p-5 md:p-6">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class:list={['origin-badge', isOriginal ? 'origin-badge--dark-original' : 'origin-badge--dark-upstream']}>
+                      {originShort}
+                    </span>
+                    <span class="eyebrow">{project.year}</span>
+                  </div>
+                  <h2 class="mt-3.5 font-display text-xl font-semibold tracking-tight md:text-2xl">
+                    <a class="inline-flex items-center gap-2 transition-colors hover:text-lavender" href={detailUrl}>
+                      {project.name}
+                      <Icon name="arrow-up-right" class="size-4 text-muted" />
+                    </a>
+                  </h2>
+                  <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted">{project.tagline[lang]}</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                  <ul class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted">
+                    {project.tech.map((tech) => <li>{tech}</li>)}
+                  </ul>
+                  <div class="flex flex-wrap gap-2">
+                    {project.demo && (
+                      <a class="btn btn-primary btn-sm" href={project.demo.url} target="_blank" rel="noopener">
+                        {t(lang, 'action.demo')} <Icon name="arrow-up-right" class="size-3.5" />
+                      </a>
+                    )}
+                    <a class="btn btn-ghost btn-sm" href={project.repo} target="_blank" rel="noopener">
+                      {project.upstream ? t(lang, 'label.upstream') : 'GitHub'} <Icon name="arrow-up-right" class="size-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
   </div>
-</div>
+)}

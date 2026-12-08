@@ -732,6 +732,79 @@ html[data-scrolled] .scroll-progress {
   }
 }
 
+.exp-gallery-full {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .exp-gallery-full {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Case Study / About / Footer accents ----------------------------------- */
+
+.case-cover {
+  aspect-ratio: 16 / 10;
+}
+
+.case-typo-banner {
+  aspect-ratio: 21 / 9;
+  min-height: 220px;
+}
+
+.spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border-top: 1px solid var(--color-line);
+  padding: 1rem 0;
+}
+
+.spec-row dd {
+  margin: 0;
+  color: var(--color-white);
+}
+
+.related-card {
+  position: relative;
+}
+
+.related-card[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(183, 162, 255, 0.1),
+    transparent 62%
+  );
+  transition: opacity 280ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .related-card[data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+.about-specimen {
+  background:
+    radial-gradient(80% 70% at 50% 45%, rgba(92, 84, 198, 0.22), transparent 72%),
+    var(--color-void);
+}
+
+.footer-band {
+  background:
+    radial-gradient(50% 60% at 85% 0%, rgba(133, 133, 255, 0.08), transparent 70%),
+    var(--color-void);
+}
+
 /* ---------- Studio Statement ------------------------------------------------------ */
 
 .statement-quote {

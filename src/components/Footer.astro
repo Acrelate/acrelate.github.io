@@ -21,7 +21,7 @@ const other = lang === 'en' ? 'zh' : 'en';
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line">
+<footer class="footer-band border-t border-line">
   <div class="container-x py-20 md:py-28">
     <div class="grid gap-12 md:grid-cols-12 md:gap-8">
       <div class="md:col-span-6">
@@ -32,7 +32,9 @@ const year = new Date().getFullYear();
         <p class="text-balance mt-10 font-display text-[clamp(1.75rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em]">
           {t(lang, 'footer.tagline')}
         </p>
-        <p class="mt-4 max-w-[440px] leading-relaxed text-muted">{lang === 'en' ? 'Independent creative technology studio' : '独立创意技术工作室'}</p>
+        <p class="mt-4 max-w-[440px] leading-relaxed text-muted">
+          {lang === 'en' ? 'Independent creative technology studio' : '独立创意技术工作室'} · {t(lang, 'footer.closing')}
+        </p>
       </div>
 
       <nav class="md:col-span-3" aria-label={t(lang, 'footer.explore')}>

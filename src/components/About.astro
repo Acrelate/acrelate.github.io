@@ -1,37 +1,142 @@
 ---
+import { MARK_VIEW } from '../brand/markPath';
 import type { Locale } from '../data/projects';
 import { SITE } from '../data/site';
+import { hrefFor, t } from '../i18n/ui';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
 
 const { lang } = Astro.props as { lang: Locale };
 const en = lang === 'en';
-const areas = en ? ['Creative technology', 'Artificial intelligence', 'Open source', 'Interactive experiences'] : ['创意技术', '人工智能', '开源软件', '互动体验'];
-const principles = en ? ['Build with curiosity.', 'Keep things simple.', 'Share what we create.', 'Improve through experimentation.'] : ['带着好奇心去创作。', '保持简单。', '分享我们的作品。', '在实验中持续改进。'];
+
+const areas = en
+  ? [
+      { index: '01', title: 'Creative technology', body: 'Real-time graphics, shaders, WebGL/WebGPU sketches and tactile browser interfaces.' },
+      { index: '02', title: 'Artificial intelligence', body: 'Practical AI-assisted tools and agent workflows built around human craft.' },
+      { index: '03', title: 'Open source', body: 'Public repositories built to be read, forked, learned from and credited transparently.' },
+      { index: '04', title: 'Interactive experiences', body: 'Playable worlds and small browser playgrounds that invite curiosity.' },
+    ]
+  : [
+      { index: '01', title: '创意技术', body: '实时图形、着色器、WebGL / WebGPU 实验与细腻的浏览器交互界面。' },
+      { index: '02', title: '人工智能', body: '围绕人类创作流程打磨实用、可控的 AI 工具与 Agent 工作流。' },
+      { index: '03', title: '开源软件', body: '公开可读、可扩展的代码仓库，并对每一项上游贡献保持清晰署名。' },
+      { index: '04', title: '互动体验', body: '能让人停下来探索的可玩世界与浏览器创意游乐场。' },
+    ];
+
+const principles = en
+  ? [
+      { index: '01', title: 'Build with curiosity.', body: 'Start from a real question about what software or a browser can become.' },
+      { index: '02', title: 'Keep things simple.', body: 'Clarity and craft age better than unnecessary layers and visual noise.' },
+      { index: '03', title: 'Share what we create.', body: 'Publish work in the open so others can inspect, play and build on it.' },
+      { index: '04', title: 'Improve through experimentation.', body: 'Ship small prototypes, observe honestly, and refine what actually resonates.' },
+    ]
+  : [
+      { index: '01', title: '带着好奇心创作。', body: '从真实问题出发，探索软件与浏览器能抵达的边界。' },
+      { index: '02', title: '保持克制与简单。', body: '清晰的结构与扎实细节，比堆砌特效更能经得起时间检验。' },
+      { index: '03', title: '公开分享作品。', body: '将构建出的工具与实验留在公共视野里，欢迎体验、学习与延展。' },
+      { index: '04', title: '在实验中持续打磨。', body: '先做可触摸的原型，诚实观察反馈，把真正成立的想法做深。' },
+    ];
 ---
-<div class="container-x">
-  <header class="page-heading border-b border-line">
-    <h1>{en ? 'About Acrelate' : '关于 Acrelate'}</h1>
-    <p>{en ? 'An independent creative technology studio.' : '一家独立创意技术工作室。'}</p>
-  </header>
-  <section class="section-space grid items-center gap-12 border-b border-line md:grid-cols-12">
-    <div class="md:col-span-7">
-      <h2 class="editorial-title">{en ? 'Ideas are meant to be explored, built and shared.' : '想法值得探索、实现和分享。'}</h2>
-      <p class="mt-6 max-w-prose leading-relaxed text-muted">{en ? 'We make tools and experiences for the web. Some begin with a practical problem. Others begin with a question about what a browser can do. Building them is how we find out.' : '我们在网页上构建工具和体验。有些作品源于实际问题，有些源于对浏览器能力的好奇。我们通过动手创作去寻找答案。'}</p>
+
+<!-- 1. Brand Manifesto Hero (Void) -->
+<header class="container-x page-heading">
+  <p class="eyebrow text-lavender" data-hero-enter>ACRELATE / EST. {SITE.founded}</p>
+  <h1 class="text-balance mt-5 max-w-[16ch]" data-hero-enter>
+    {en
+      ? 'We believe the web is a place to create, not just consume.'
+      : '我们相信网页不仅是消费内容的窗口，更是创造与实验的场所。'}
+  </h1>
+  <p data-hero-enter>
+    {en
+      ? 'Acrelate is an independent creative technology studio exploring where software, AI, design and interactive play meet.'
+      : 'Acrelate 是一家独立创意技术工作室，围绕软件、人工智能、设计与互动体验展开持续创作与实验。'}
+  </p>
+</header>
+
+<!-- 2. What Acrelate Is (Warm Paper #F1F0EC Band) -->
+<section class="surface-paper section-space">
+  <div class="container-x grid items-center gap-12 md:grid-cols-12">
+    <div class="md:col-span-7" data-reveal>
+      <p class="eyebrow">{en ? '01 / What Acrelate is' : '01 / 关于 Acrelate'}</p>
+      <h2 class="editorial-title mt-3 text-ink">
+        {en ? 'Ideas are meant to be explored, built and shared.' : '想法值得探索、实现并分享给更多人。'}
+      </h2>
+      <p class="mt-6 max-w-prose text-[1.02rem] leading-relaxed text-ink-muted">
+        {en
+          ? 'We make tools and experiences for the web. Some begin with a practical workflow problem. Others begin with a question about what a browser can render, sound like or invite you to play with. Building them in the open is how we find out.'
+          : '我们在网页上构建工具与互动体验。有些作品源于真实的工作流问题，有些源于对浏览器图形、声音与交互能力的好奇。把它们做出来并公开分享，就是我们寻找答案的方式。'}
+      </p>
+      <p class="mt-4 max-w-prose text-[1.02rem] leading-relaxed text-ink-muted">
+        {en
+          ? 'Alongside original studio builds, we also mirror and follow open-source projects we admire — always crediting their authors, upstream repositories and licenses clearly.'
+          : '除了工作室自研作品，我们也会镜像和持续关注优秀的开源项目，并始终清晰标注原作者、上游仓库与开源协议。'}
+      </p>
     </div>
-    <div class="grid min-h-52 place-items-center rounded-xl border border-line bg-surface md:col-span-5">
-      <Mark class="w-36 text-white md:w-44" />
+
+    <div class="md:col-span-5" data-reveal>
+      <div class="about-specimen rounded-2xl border border-paper-line bg-void p-10 text-white">
+        <div class="flex items-center justify-between font-mono text-[0.68rem] tracking-[0.16em] text-muted uppercase">
+          <span>AL MARK</span>
+          <span>{MARK_VIEW.w} × {MARK_VIEW.h}</span>
+        </div>
+        <div class="my-12 grid place-items-center">
+          <Mark class="w-40 text-paper drop-shadow-[0_0_28px_rgba(133,133,255,0.35)] md:w-48" />
+        </div>
+        <div class="flex items-center justify-between border-t border-line pt-4 font-mono text-[0.68rem] tracking-[0.14em] text-lavender uppercase">
+          <span>IDEAS INTO EXPERIENCES</span>
+          <span>EST. {SITE.founded}</span>
+        </div>
+      </div>
     </div>
-  </section>
-  <section class="section-space grid gap-12 md:grid-cols-2">
+  </div>
+</section>
+
+<!-- 3. What We Explore (Void) -->
+<section class="container-x section-space border-b border-line">
+  <div class="section-heading" data-reveal>
     <div>
-      <h2 class="editorial-title">{en ? 'What we explore' : '探索方向'}</h2>
-      <ul class="mt-7">{areas.map((area) => <li class="border-t border-line py-4 text-muted">{area}</li>)}</ul>
+      <p class="eyebrow text-lavender">{en ? '02 / What we explore' : '02 / 我们探索什么'}</p>
+      <h2 class="mt-3">{en ? 'Where we spend our curiosity' : '持续投入的四个方向'}</h2>
     </div>
+  </div>
+  <div class="divide-y divide-line border-y border-line" data-stagger-group>
+    {areas.map((area) => (
+      <div class="grid gap-4 py-7 md:grid-cols-12 md:items-baseline" data-stagger-item>
+        <span class="eyebrow text-lavender md:col-span-2">{area.index}</span>
+        <h3 class="font-display text-xl font-medium md:col-span-4 md:text-2xl">{area.title}</h3>
+        <p class="max-w-prose text-sm leading-relaxed text-muted md:col-span-6 md:text-[0.96rem]">{area.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 4. Principles & Connect (Void) -->
+<section class="container-x section-space">
+  <div class="section-heading" data-reveal>
     <div>
-      <h2 class="editorial-title">{en ? 'Our principles' : '工作原则'}</h2>
-      <ul class="mt-7">{principles.map((principle) => <li class="border-t border-line py-4 text-muted">{principle}</li>)}</ul>
+      <p class="eyebrow text-lavender">{en ? '03 / Principles' : '03 / 创作原则'}</p>
+      <h2 class="mt-3">{en ? 'How we create' : '我们如何创作'}</h2>
     </div>
-    <a class="btn btn-ghost w-fit" href={SITE.github}>GitHub <Icon name="arrow-up-right" /></a>
-  </section>
-</div>
+  </div>
+  <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger-group>
+    {principles.map((item) => (
+      <div class="border-t border-line pt-5" data-stagger-item>
+        <span class="eyebrow text-lavender">{item.index}</span>
+        <h3 class="mt-3 font-display text-lg font-medium">{item.title}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-16 flex flex-wrap items-center gap-3 border-t border-line pt-10" data-reveal>
+    <a class="btn btn-primary" href={hrefFor(lang, '/work/')} data-magnetic>
+      {t(lang, 'action.work')} <Icon name="arrow-up-right" />
+    </a>
+    <a class="btn btn-ghost" href={hrefFor(lang, '/experiments/')}>
+      {t(lang, 'nav.experiments')} <Icon name="arrow-up-right" />
+    </a>
+    <a class="btn btn-ghost" href={SITE.github} target="_blank" rel="noopener noreferrer">
+      {t(lang, 'action.github')} <Icon name="github" />
+    </a>
+  </div>
+</section>

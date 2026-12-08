@@ -65,6 +65,8 @@ export interface Project {
   gallery?: Cover[];
   /** Detail page copy. */
   overview: Localized[];
+  /** Optional authentic process & design notes; never fabricated when absent. */
+  process?: { title: Localized; body: Localized }[];
   highlights: { title: Localized; body: Localized }[];
   /** Non-empty projects are listed on the Experiments page. */
   traits: Trait[];

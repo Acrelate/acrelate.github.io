@@ -49,16 +49,22 @@ const filter = document.querySelector<HTMLElement>('[data-filter]');
 const empty = document.querySelector<HTMLElement>('[data-empty]');
 if (filter && empty) {
   const projects = document.querySelectorAll<HTMLElement>('[data-project]');
-  const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-trait]');
+  const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-filter-value], button[data-trait]');
+  const countEl = document.querySelector<HTMLElement>('[data-filter-count]');
   filter.hidden = false;
   buttons.forEach((button) => button.addEventListener('click', () => {
-    const trait = button.dataset.trait ?? 'all';
+    const key = button.dataset.filterValue ?? button.dataset.trait ?? 'all';
     buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
     let visible = 0;
     projects.forEach((project) => {
-      project.hidden = trait !== 'all' && !project.dataset.traits?.split(' ').includes(trait);
+      const tokens = [
+        ...(project.dataset.traits?.split(' ') ?? []),
+        ...(project.dataset.category ? [`cat:${project.dataset.category}`] : []),
+      ].filter(Boolean);
+      project.hidden = key !== 'all' && !tokens.includes(key);
       if (!project.hidden) visible++;
     });
     empty.hidden = visible !== 0;
+    if (countEl) countEl.textContent = String(visible);
   }));
 }
